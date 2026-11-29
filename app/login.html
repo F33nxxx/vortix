@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Member login | JACK OF ALL TRADES</title>
+<meta name="description" content="JACK OF ALL TRADES members area.">
+<meta name="theme-color" content="#070508">
+<meta property="og:title" content="Member login | JACK OF ALL TRADES">
+<meta property="og:description" content="JACK OF ALL TRADES members area.">
+<meta property="og:image" content="https://vor7ix.org/assets/joat-hero.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Inter:wght@400;600;800&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<nav class="nav" id="nav" aria-label="Main"><div class="in">
+<a class="logo" href="/">JACK <span>OF ALL</span> TRADES</a>
+<button class="tog" id="tog" aria-expanded="false" aria-controls="navlist">Menu</button>
+<ul id="navlist"><li><a href="/">Home</a></li><li><a href="/joat/">Trading bot</a></li><li><a href="/joat/#pricing">Pricing</a></li><li><a href="/app/login.html" aria-current="page">Member login</a></li></ul></div></nav>
+<main class="doc auth">
+<h1>Member login</h1>
+<div class="card"><form id="f">
+<label>Username<input id="u" autocomplete="username" required maxlength="24"></label>
+<label>Password<input id="p" type="password" autocomplete="current-password" required maxlength="200"></label>
+<button class="btn" type="submit">Log in</button>
+<p id="err" class="errmsg" role="alert" hidden></p></form></div>
+<p class="fine">No account yet? Start a plan on the <a href="/joat/#pricing">pricing page</a>; you'll create your login right after checkout. Forgot your password? Message <a href="https://t.me/Joatsupport" target="_blank" rel="noopener noreferrer">Customer support on Telegram</a>. We never ask for your password, keys, or seed phrase.</p>
+<p class="fine">Paper mode by default. JACK OF ALL TRADES has no proven edge, can lose money, and nothing here is financial advice.</p>
+</main>
+<footer class="site"><div class="in">
+<p><strong>Risk disclosure.</strong> JACK OF ALL TRADES is software, not a money printer. It has no proven edge, and trading crypto, stocks, event contracts, or prediction markets can lose money, including all the money in your account. Nothing on this site is financial, investment, legal, or tax advice, and we make no profit promises. Paper (simulated) results and any past results do not predict future results, and we do not publish backtest or paper P&amp;L figures. You keep custody of your own funds and API keys. Check that each venue is legal and available where you live. $MISHKIT is a separate meme coin project; see its own <a href="/mishkit/terms.html">Voucher Terms</a> and risk disclosure.</p>
+<div class="links"><a href="/">Home</a><a href="/joat/">JACK OF ALL TRADES</a><a href="/joat/#pricing">Pricing</a><a href="/waitlist.html">Waitlist</a><a href="/contact.html">Contact</a><a href="/terms.html">Terms (draft)</a><a href="/privacy.html">Privacy (draft)</a><a href="/mishkit/">$MISHKIT</a><a href="/mishkit/terms.html">$MISHKIT Voucher Terms</a><a href="/mishkit/whitepaper.html">$MISHKIT Whitepaper</a></div>
+<div class="links"><span>Telegram:</span><a href="https://t.me/+bNcKc5QYFd40Mjdh" target="_blank" rel="noopener noreferrer">JACK OF ALL TRADES room</a><a href="https://t.me/Mushroomkittens" target="_blank" rel="noopener noreferrer">$MISHKIT community</a><a href="https://t.me/Joatsupport" target="_blank" rel="noopener noreferrer">Customer support</a><span>&middot;</span><a href="mailto:jackdonovan@vor7ix.org">Business: jackdonovan@vor7ix.org</a></div>
+<p>&copy; 2026 JACK OF ALL TRADES &middot; Professional Autonomous AI Trading Solutions &middot; vor7ix.org</p>
+</div></footer>
+<script>(function(){var n=document.getElementById('nav'),t=document.getElementById('tog');t.onclick=function(){var o=n.classList.toggle('open');t.setAttribute('aria-expanded',o)};n.querySelectorAll('ul a').forEach(function(a){a.addEventListener('click',function(){n.classList.remove('open');t.setAttribute('aria-expanded','false')})})})();</script>
+<script>document.getElementById('f').onsubmit=async function(e){e.preventDefault();var er=document.getElementById('err');er.hidden=true;
+try{var r=await fetch('/api/app/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('u').value,password:document.getElementById('p').value})});var d=await r.json();
+if(d.ok){location.href='/app/';return}er.textContent=d.error||'Login failed.'}catch(x){er.textContent='Network problem. Try again.'}er.hidden=false};</script>
+</body>
+</html>
