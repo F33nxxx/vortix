@@ -5,6 +5,7 @@ Each file in site-src/ is one page's main content. Its first line is a JSON head
 The layout (nav, footer, fonts) is below. Two markers can be used inside page content:
     {{runes:SOME WORDS}}   that text drawn in Elder Futhark runes (SVG strokes, no runic font needed)
     {{emblem}}             the Gungnir spear between the ravens Hugin and Munin
+    {{include:FILE}}       the contents of site-src/FILE (e.g. the animated Odin intro, _odin-intro.html)
 
     python3 tools/build.py      # writes the .html files at the repo root, ready to deploy as-is
 """
@@ -108,6 +109,7 @@ def build_page(path: str) -> str:
     with open(path, encoding="utf-8") as f:
         head, body = f.read().split("\n", 1)
     meta = json.loads(head)
+    body = re.sub(r"\{\{include:([^}]*)\}\}", lambda m: open(os.path.join(SRC, m.group(1)), encoding="utf-8").read(), body)
     body = re.sub(r"\{\{runes:([^}]*)\}\}", lambda m: runes(m.group(1)), body).replace("{{emblem}}", EMBLEM)
     nav = "".join(f'<li><a href="{href}"{" aria-current=\"page\"" if key == meta.get("nav") else ""}>{label}</a></li>'
                   for key, href, label in NAV)
@@ -125,7 +127,7 @@ def build_page(path: str) -> str:
 
 def main() -> None:
     for name in sorted(os.listdir(SRC)):
-        if name.endswith(".html"):
+        if name.endswith(".html") and not name.startswith("_"):  # _name.html files are pieces for {{include:}}
             print("wrote", build_page(os.path.join(SRC, name)))
 
 
