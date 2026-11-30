@@ -47,9 +47,9 @@ tools/deploy.sh --live     # production: vor7ix.org
 ```
 
 The script builds the pages and uploads them with `_headers` (security headers), `_redirects`,
-`_routes.json`, the `functions/` forwarder, and the `/mishkit/` pages from the
-[MISHKIT](https://github.com/F33nxxx/MISHKIT) repo, cloned next to this one. Those pages keep the
-voucher terms online until $MISHKIT has its own site.
+`_routes.json` and the `functions/` forwarder. $MISHKIT is discontinued for now: `/mishkit/`
+links redirect to the home page, and its pages are kept in the
+[MISHKIT](https://github.com/F33nxxx/MISHKIT) repo.
 
 **The back end is not in this repo.** The waitlist (`/api/waitlist`), member login (`/api/app/...`),
 member area (`/app/...`) and voucher pre-order (`/api/voucher`) are Pages Functions from the old
