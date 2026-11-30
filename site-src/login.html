@@ -1,0 +1,12 @@
+{"out": "app/login.html", "title": "Member login | Gungnir Trade", "description": "Log in to your Gungnir Trade account.", "nav": "login", "scripts": "<script>document.getElementById('f').onsubmit=async function(e){e.preventDefault();var er=document.getElementById('err');er.hidden=true;\ntry{var r=await fetch('/api/app/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('u').value,password:document.getElementById('p').value})});var d=await r.json();\nif(d.ok){location.href='/app/';return}er.textContent=d.error||'Login failed.'}catch(x){er.textContent='Network problem. Try again.'}er.hidden=false};</script>\n"}
+<main id="main" class="doc auth">
+<h1>Member login</h1>
+<div class="rune-rule" style="margin-left:0">{{runes:WELKOME}}</div>
+<div class="card"><form id="f">
+<label>Username<input id="u" autocomplete="username" required maxlength="24"></label>
+<label>Password<input id="p" type="password" autocomplete="current-password" required maxlength="200"></label>
+<button class="btn" type="submit" style="width:100%">Log in</button>
+<p id="err" class="errmsg" role="alert" hidden></p></form></div>
+<p class="fine">No account yet? Start a plan on the <a href="/gungnir/#pricing">pricing page</a>; you'll create your login right after checkout. Forgot your password? Message <a href="https://t.me/Joatsupport" target="_blank" rel="noopener noreferrer">Customer support on Telegram</a>. We never ask for your password, keys, or seed phrase.</p>
+<p class="fine">Paper mode by default. Gungnir Trade has no proven edge, can lose money, and nothing here is financial advice.</p>
+</main>

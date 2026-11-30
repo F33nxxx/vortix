@@ -1,25 +1,40 @@
-# Vortix · Solana-bot
+# vor7ix.org
 
-Public hub for **f33nxxx** Grok Bot templates focused on Solana research.
+The VOR7IX site: home of **Gungnir Trade** (formerly JACK OF ALL TRADES). Static HTML and CSS in a
+Viking style that matches the Gungnir Trade app: dark iron, gold, Cinzel headings, knotwork and runes.
 
-## Solana scouts (research only)
+## Pages
 
-| Bot | Focus | Template |
-| --- | --- | --- |
-| Grace Jones | Fresh Launch Momentum | https://x.ai/bot/Ow7YXdKGX1WI3xeB5rc40 |
-| Mad Dog McDougin | Post-Migration Continuation | https://x.ai/bot/x-ZDSqFzb6O5grUNl3-a7 |
-| Lil' Nicky | Pullback / Reclaim | https://x.ai/bot/sJ_7r4L1kQ5vgI7yKvUps |
+| Path | Page |
+| --- | --- |
+| `/` | VOR7IX home |
+| `/gungnir/` | Gungnir Trade: features, how it works, pricing, venues, FAQ |
+| `/joat/` | Redirects to `/gungnir/` (also in `_redirects`) |
+| `/waitlist.html` | Waitlist form, posts to `/api/waitlist` |
+| `/app/login.html` | Member login, posts to `/api/app/login`, then goes to `/app/` |
+| `/contact.html`, `/terms.html`, `/privacy.html` | Contact and draft legal pages |
 
-These bots report candidates as structured JSON. They never trade and never touch keys.
+## Editing
 
-## Ops suite
+Each page's content lives in `site-src/` (first line: a small JSON header with the output path,
+title and description). The shared nav, footer and fonts are in `tools/build.py`. After editing:
 
-| Bot | Focus | Template |
-| --- | --- | --- |
-| Money | Social / content | https://x.ai/bot/QGvQPks2Uc2vsFb_RwVE2 |
-| Captain Jack | Shopify | https://x.ai/bot/helmg8ccQFnR-kaZKR6MU |
-| Business Ops Manager | SaaS ops | https://x.ai/bot/rsC1HbSfd5WYOSCeWCnLl |
+```
+python3 tools/build.py    # rewrites the .html files at the repo root
+```
 
-## Site
+Inside page content, `{{runes:SOME WORDS}}` draws those words in Elder Futhark runes and
+`{{emblem}}` draws the Gungnir spear between the ravens.
 
-Open `index.html` for the landing page. Contact: f33nxxx@gmail.com
+## Deploying
+
+The site is served by Cloudflare. The repo root is the site root: deploy it as-is. The back end
+(`/api/waitlist`, `/api/app/login` and the `/app/` member area) is not in this repo; these pages call
+the same endpoints as before, so keep that back end in place when deploying.
+
+The pricing buttons still use **Stripe test-mode** checkout links (`buy.stripe.com/test_...`), as the
+live site did. Swap in live links before taking real payments.
+
+$MISHKIT has moved to its own project and is no longer part of this site.
+
+The older Grok Bot template catalog is in `TEMPLATES.md`.
