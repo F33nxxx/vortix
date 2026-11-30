@@ -23,8 +23,17 @@ title and description). The shared nav, footer and fonts are in `tools/build.py`
 python3 tools/build.py    # rewrites the .html files at the repo root
 ```
 
-Inside page content, `{{runes:SOME WORDS}}` draws those words in Elder Futhark runes and
-`{{emblem}}` draws the Gungnir spear between the ravens.
+Inside page content, `{{runes:SOME WORDS}}` draws those words in Elder Futhark runes,
+`{{emblem}}` draws the Gungnir spear between the ravens, and `{{include:_name.html}}` pastes in
+the file `site-src/_name.html`. Files whose names start with `_` are pieces for `include`, not pages.
+
+### Home page intro
+
+`site-src/_odin-intro.html` is the animated intro at the top of the home page: Odin flies around,
+then dives and spears a rising green chart, which bursts. It loops every 10 seconds. Odin is two
+cartoon cut-outs, `assets/odin-fly.webp` and `assets/odin-lunge.webp`, which the animation swaps.
+The motion is CSS, in the "animated intro" section at the end of `assets/site.css`. Visitors who
+ask for reduced motion see one still frame of the strike.
 
 ## Deploying
 
