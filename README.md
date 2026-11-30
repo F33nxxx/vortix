@@ -37,9 +37,29 @@ ask for reduced motion see one still frame of the strike.
 
 ## Deploying
 
-The site is served by Cloudflare. The repo root is the site root: deploy it as-is. The back end
-(`/api/waitlist`, `/api/app/login` and the `/app/` member area) is not in this repo; these pages call
-the same endpoints as before, so keep that back end in place when deploying.
+vor7ix.org and www.vor7ix.org are served by the Cloudflare Pages project **vor7ix-site**
+(account "F33nxXx Account"). It is updated by direct upload, not from Git:
+
+```
+npx wrangler login         # once; wrangler 4 needs Node 22+
+tools/deploy.sh            # preview: https://preview.vor7ix-site.pages.dev
+tools/deploy.sh --live     # production: vor7ix.org
+```
+
+The script builds the pages and uploads them with `_headers` (security headers), `_redirects`,
+`_routes.json`, the `functions/` forwarder, and the `/mishkit/` pages from the
+[MISHKIT](https://github.com/F33nxxx/MISHKIT) repo, cloned next to this one. Those pages keep the
+voucher terms online until $MISHKIT has its own site.
+
+**The back end is not in this repo.** The waitlist (`/api/waitlist`), member login (`/api/app/...`),
+member area (`/app/...`) and voucher pre-order (`/api/voucher`) are Pages Functions from the old
+JACK OF ALL TRADES site; their source was never committed. They still run in deployment
+`6d817d22` of vor7ix-site, which keeps the project's KV namespaces (USERS, VOUCHERS, WAITLIST)
+and secrets. `functions/` forwards those paths to that deployment's permanent address
+(see `functions/_lib/backend.js`). **Don't delete deployment 6d817d22** in the Cloudflare
+dashboard until the back end is rewritten into `functions/`.
+
+Netlify (`vortixtechnology`) also builds a preview from this repo; it is not what serves vor7ix.org.
 
 The pricing buttons still use **Stripe test-mode** checkout links (`buy.stripe.com/test_...`), as the
 live site did. Swap in live links before taking real payments.
