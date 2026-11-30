@@ -2,3 +2,7 @@
 /joat /gungnir/ 301
 /joat/ /gungnir/ 301
 /joat/* /gungnir/ 301
+
+# $MISHKIT is discontinued for now; its pages live in the MISHKIT repo.
+/mishkit /  302
+/mishkit/* /  302
