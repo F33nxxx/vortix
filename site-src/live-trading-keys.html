@@ -1,0 +1,34 @@
+{"out": "docs/live-trading-keys/index.html", "title": "Getting your keys for live trading | Gungnir Trade", "description": "Where to find the Kalshi, Jupiter and Solana wallet keys Gungnir Trade needs for live trading. Paper trading needs none of them.", "nav": "gungnir"}
+<main id="main" class="doc">
+<h1>Getting your keys for live trading</h1>
+<div class="rune-rule" style="margin-left:0">{{runes:KEYS}}</div>
+<p><strong>Paper trading needs none of this.</strong> Gungnir Trade starts in paper mode every time, and the paper-only plan never asks for a key. You only need these keys to trade with real money, and live mode stays locked until all of them are saved.</p>
+<p>Open <strong>Settings</strong> in the app, unlock the vault with your master password, then paste each key into the <strong>Go live: your keys</strong> box. The app stores them encrypted and sets up any files it needs. You never edit a <code>.env</code> file.</p>
+<div class="warn"><b>Never send a key to anyone</b>: not in a chat, a Discord, an email or a support ticket. Gungnir Trade and its team will never ask you for one.</div>
+<h2>1. Kalshi (prediction markets): key ID and private key</h2>
+<ol class="steps">
+<li>Sign in at kalshi.com and open your <strong>Account / Profile settings</strong>.</li>
+<li>Find <strong>API Keys</strong> and choose <strong>Create New API Key</strong> (name it, for example, "Gungnir").</li>
+<li>Kalshi shows a <strong>Key ID</strong> and a <strong>private key</strong> (text starting with <code>-----BEGIN</code>). <strong>The private key is shown only once.</strong> Copy it now; if you lose it, delete the key and make a new one.</li>
+<li>In the app, paste the Key ID into <em>Kalshi API key ID</em> and the whole private key, BEGIN and END lines included, into <em>Kalshi private key</em>.</li>
+</ol>
+<p class="fine">Kalshi has a separate demo environment with its own keys. The app starts on demo until you choose Live, so test there first.</p>
+<h2>2. Jupiter (Solana swaps): API key</h2>
+<ol class="steps">
+<li>Go to developers.jup.ag/portal and sign up.</li>
+<li>Open <strong>API Keys</strong>, create a key and name it.</li>
+<li>Copy it into <em>Jupiter API key</em>. The free plan works to start; paid plans only raise rate limits.</li>
+</ol>
+<h2>3. Solana trading wallet: private key</h2>
+<p>Live Solana trades are signed by a wallet key. Jupiter never holds your money.</p>
+<ol class="steps">
+<li><strong>Create a new wallet just for trading</strong> in a wallet app such as Phantom or Solflare. Do not use your main wallet.</li>
+<li>Send it only the amount you are willing to trade with.</li>
+<li>Export that wallet's private key from the wallet's settings (the menu name varies).</li>
+<li>Paste it into <em>Solana trading wallet private key</em>.</li>
+</ol>
+<p>A dedicated wallet means the worst case is limited to what you put in it.</p>
+<h2>Going live, in order</h2>
+<p>1. Save all four keys. 2. Turn on <strong>Connect keys</strong>. 3. Turn on <strong>Auto-Trade</strong>. 4. Choose <strong>Live</strong>. The <strong>Kill Switch</strong> stops everything, disconnects keys and returns you to paper mode at any time.</p>
+<p class="fine">Sources: Kalshi API key docs (docs.kalshi.com/getting_started/api_keys), Jupiter Developer Platform docs (developers.jup.ag/docs/portal/setup). Trading can lose money; nothing here is financial advice.</p>
+</main>

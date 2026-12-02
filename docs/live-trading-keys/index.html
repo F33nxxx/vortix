@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Getting your keys for live trading | Gungnir Trade</title>
+<meta name="description" content="Where to find the Kalshi, Jupiter and Solana wallet keys Gungnir Trade needs for live trading. Paper trading needs none of them.">
+<meta name="theme-color" content="#0b0d10">
+<link rel="canonical" href="https://vor7ix.org/docs/live-trading-keys/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VOR7IX">
+<meta property="og:title" content="Getting your keys for live trading | Gungnir Trade">
+<meta property="og:description" content="Where to find the Kalshi, Jupiter and Solana wallet keys Gungnir Trade needs for live trading. Paper trading needs none of them.">
+<meta property="og:url" content="https://vor7ix.org/docs/live-trading-keys/">
+<meta property="og:image" content="https://vor7ix.org/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&amp;family=Inter:wght@400;600;700;800&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" id="nav" aria-label="Main"><div class="in">
+<a class="logo" href="/" aria-label="VOR7IX home"><span class="emblem" aria-hidden="true"><img class="raven" src="/assets/hugin.png" alt=""><img class="spear" src="/assets/gungnir.svg" alt=""><img class="raven" src="/assets/munin.png" alt=""></span><span class="word"><b class="gold-text">VOR7IX</b><small>Gungnir Trade</small></span></a>
+<button class="tog" id="tog" type="button" aria-expanded="false" aria-controls="navlist">Menu</button>
+<ul id="navlist"><li><a href="/">Home</a></li><li><a href="/gungnir/" aria-current="page">Gungnir Trade</a></li><li><a href="/gungnir/#pricing">Pricing</a></li><li><a href="/gungnir/#faq">FAQ</a></li><li><a href="/gungnir_trade">Free trial</a></li><li><a href="/contact.html">Contact</a></li><li><a href="/app/login.html">Member login</a></li><li><a class="cta-link" href="/waitlist.html">Join the waitlist</a></li></ul>
+</div></nav>
+<div class="knot" aria-hidden="true"></div>
+<main id="main" class="doc">
+<h1>Getting your keys for live trading</h1>
+<div class="rune-rule" style="margin-left:0"><svg class="runes" viewBox="0 0 44 18" aria-hidden="true" focusable="false"><path d="M8 4L1 9L8 14 M13 17L13 1L17 7L21 1L21 17 M26 1L26 17 M39 1L33 7L39 11L33 17"/></svg></div>
+<p><strong>Paper trading needs none of this.</strong> Gungnir Trade starts in paper mode every time, and the paper-only plan never asks for a key. You only need these keys to trade with real money, and live mode stays locked until all of them are saved.</p>
+<p>Open <strong>Settings</strong> in the app, unlock the vault with your master password, then paste each key into the <strong>Go live: your keys</strong> box. The app stores them encrypted and sets up any files it needs. You never edit a <code>.env</code> file.</p>
+<div class="warn"><b>Never send a key to anyone</b>: not in a chat, a Discord, an email or a support ticket. Gungnir Trade and its team will never ask you for one.</div>
+<h2>1. Kalshi (prediction markets): key ID and private key</h2>
+<ol class="steps">
+<li>Sign in at kalshi.com and open your <strong>Account / Profile settings</strong>.</li>
+<li>Find <strong>API Keys</strong> and choose <strong>Create New API Key</strong> (name it, for example, "Gungnir").</li>
+<li>Kalshi shows a <strong>Key ID</strong> and a <strong>private key</strong> (text starting with <code>-----BEGIN</code>). <strong>The private key is shown only once.</strong> Copy it now; if you lose it, delete the key and make a new one.</li>
+<li>In the app, paste the Key ID into <em>Kalshi API key ID</em> and the whole private key, BEGIN and END lines included, into <em>Kalshi private key</em>.</li>
+</ol>
+<p class="fine">Kalshi has a separate demo environment with its own keys. The app starts on demo until you choose Live, so test there first.</p>
+<h2>2. Jupiter (Solana swaps): API key</h2>
+<ol class="steps">
+<li>Go to developers.jup.ag/portal and sign up.</li>
+<li>Open <strong>API Keys</strong>, create a key and name it.</li>
+<li>Copy it into <em>Jupiter API key</em>. The free plan works to start; paid plans only raise rate limits.</li>
+</ol>
+<h2>3. Solana trading wallet: private key</h2>
+<p>Live Solana trades are signed by a wallet key. Jupiter never holds your money.</p>
+<ol class="steps">
+<li><strong>Create a new wallet just for trading</strong> in a wallet app such as Phantom or Solflare. Do not use your main wallet.</li>
+<li>Send it only the amount you are willing to trade with.</li>
+<li>Export that wallet's private key from the wallet's settings (the menu name varies).</li>
+<li>Paste it into <em>Solana trading wallet private key</em>.</li>
+</ol>
+<p>A dedicated wallet means the worst case is limited to what you put in it.</p>
+<h2>Going live, in order</h2>
+<p>1. Save all four keys. 2. Turn on <strong>Connect keys</strong>. 3. Turn on <strong>Auto-Trade</strong>. 4. Choose <strong>Live</strong>. The <strong>Kill Switch</strong> stops everything, disconnects keys and returns you to paper mode at any time.</p>
+<p class="fine">Sources: Kalshi API key docs (docs.kalshi.com/getting_started/api_keys), Jupiter Developer Platform docs (developers.jup.ag/docs/portal/setup). Trading can lose money; nothing here is financial advice.</p>
+</main>
+<footer class="site"><div class="in">
+<p><strong>Risk disclosure.</strong> Gungnir Trade is software, not a money printer. It has no proven edge, and trading crypto, stocks, event contracts, or prediction markets can lose money, including all the money in your account. Nothing on this site is financial, investment, legal, or tax advice, and we make no profit promises. Paper (simulated) results and any past results do not predict future results, and we do not publish backtest or paper P&amp;L figures. You keep custody of your own funds and API keys. Check that each venue is legal and available where you live.</p>
+<div class="links"><a href="/">Home</a><a href="/gungnir/">Gungnir Trade</a><a href="/gungnir/#pricing">Pricing</a><a href="/gungnir_trade">Free trial</a><a href="/waitlist.html">Waitlist</a><a href="/contact.html">Contact</a><a href="/app/login.html">Member login</a><a href="/terms.html">Terms (draft)</a><a href="/privacy.html">Privacy (draft)</a></div>
+<div class="links"><span>Telegram:</span><a href="https://t.me/+bNcKc5QYFd40Mjdh" target="_blank" rel="noopener noreferrer">Gungnir Trade room</a><a href="https://t.me/Joatsupport" target="_blank" rel="noopener noreferrer">Customer support</a><span>&middot;</span><a href="mailto:jackdonovan@vor7ix.org">Business: jackdonovan@vor7ix.org</a></div>
+<p class="copy">&copy; 2026 VOR7IX &middot; Gungnir Trade &middot; vor7ix.org</p>
+</div></footer>
+<script>(function(){var n=document.getElementById('nav'),t=document.getElementById('tog');t.onclick=function(){var o=n.classList.toggle('open');t.setAttribute('aria-expanded',o)};n.querySelectorAll('ul a').forEach(function(a){a.addEventListener('click',function(){n.classList.remove('open');t.setAttribute('aria-expanded','false')})})})();</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+{"out": "gungnir_trade.html", "canonical": "https://vor7ix.org/gungnir_trade", "title": "Gungnir Trade | 7 days free, paper trade only", "description": "Gungnir Trade, paper trade only: 7 days free, then one month at a time. Practice-money trading on live market data with no keys, no wallet and no real orders. Can lose money when you go live elsewhere; not financial advice.", "keywords": "gungnir trade, paper trading, finance, trade, blockchain, crypto, prediction markets, trading bot", "nav": "trial"}
+<header class="hero" id="top">
+{{emblem}}
+<p class="eyebrow">VOR7IX presents</p>
+<h1 class="gold-text">Gungnir Trade</h1>
+<div class="rune-rule">{{runes:PAPER TRADE}}</div>
+<p class="tag">Paper trade only &middot; 7 days free &middot; one month at a time</p>
+<p class="sub">Run the Gungnir Trade agent on practice money against live market data. No exchange keys, no wallet, no real orders. Try it for 7 days free, then keep it month to month, and cancel whenever you like.</p>
+<ul class="hashtags" aria-label="Topics"><li>#finance</li><li>#trade</li><li>#blockchain</li></ul>
+<div class="cta"><a class="btn" href="#subscribe" id="start-trial">Start 7-day free trial</a><a class="btn ghost" href="#get-started">How to run it</a></div>
+</header>
+<main id="main">
+<section id="read-this-first" aria-label="Read this first">
+<div class="warn"><b>Read this first.</b> Gungnir Trade is a software tool, not a money printer. It has <strong>no proven edge</strong> and does not promise profits. This plan is <strong>paper trade only</strong>: every trade is simulated, so you cannot lose money in the app, but paper results do not predict live results. Nothing here is financial advice.</div>
+</section>
+
+<section id="subscribe" aria-labelledby="sub-h">
+<div class="section-head"><h2 id="sub-h">Monthly subscription</h2><div class="rune-rule">{{runes:SUBSCRIBE}}</div></div>
+<div class="card tier featured offer" id="plan-paper">
+<div class="tname">Paper Trade</div><div class="rank">1 month, renews monthly</div>
+<p class="amt">$15<small>/month</small></p>
+<p class="trial"><strong>First 7 days free</strong></p>
+<ul><li>Paper trade only: practice money, no real orders</li><li>No exchange keys or wallet needed</li><li>1 venue, up to 2 active strategies</li><li>Your own risk limits and a kill switch</li><li>Runs on your Linux PC, with an iPhone or iPad view</li><li>Community support on Telegram</li></ul>
+<a class="btn" href="https://buy.stripe.com/test_28EeVffm43uge3Savc8k803" id="subscribe-paper">Start 7-day free trial</a>
+<p class="fine">Then $15/month, one month at a time. Cancel anytime before day 7 and you won't be charged.</p>
+</div>
+<p class="fine" style="text-align:center">Need more venues or strategies? See the <a href="/gungnir/#pricing">full plans</a>. Not ready? <a href="/waitlist.html">Join the waitlist</a>.</p>
+</section>
+
+<section id="paper-only" aria-labelledby="po-h">
+<div class="section-head"><h2 id="po-h">What paper trade only means</h2><div class="rune-rule">{{runes:PRACTICE}}</div></div>
+<div class="grid">
+<div class="card"><h3>Practice money</h3><p>Orders are simulated against live market data, fees included. Nothing is sent to an exchange.</p></div>
+<div class="card"><h3>Live is locked</h3><p>On this plan the app refuses to save keys or switch to Live. Paper is not just the default, it is the only mode.</p></div>
+<div class="card"><h3>Judge it yourself</h3><p>Read your own paper trade log and decide whether anything is worth your time. We publish no performance numbers.</p></div>
+</div>
+</section>
+
+<section id="get-started" aria-labelledby="gs-h">
+<div class="section-head"><h2 id="gs-h">How to run it</h2><div class="rune-rule">{{runes:BEGIN}}</div></div>
+<details open><summary>On a Linux PC</summary><div class="doc"><ol class="steps">
+<li>After you subscribe, ask <a href="https://t.me/Joatsupport" target="_blank" rel="noopener noreferrer">Customer support</a> for the Gungnir Trade app package.</li>
+<li>Install Python 3.10 or newer, then in the app folder run <code>pip install -r requirements.txt</code>.</li>
+<li>Start it in paper-only mode: <code>JOAT_PAPER_ONLY=1 python3 hub/server.py</code> (or <code>docker compose up -d --build</code> with <code>JOAT_PAPER_ONLY=1</code> in <code>.env</code>).</li>
+<li>Open <code>http://127.0.0.1:8700/</code> in your browser. The banner reads <b>Paper-only plan</b> and the Live switch is greyed out.</li>
+</ol></div></details>
+<details><summary>On an iPhone or iPad</summary><div class="doc"><ol class="steps">
+<li>Install the free Tailscale app on the iPhone and on the Linux PC, and sign in to the same account.</li>
+<li>On the PC, run <code>tailscale ip -4</code> and start the app with <code>JOAT_PHONE_HOST=100.x.y.z</code> (that address).</li>
+<li>In Safari on the iPhone open <code>http://100.x.y.z:8700/</code> and enter the access code from the PC.</li>
+<li>Tap Share, then Add to Home Screen, to keep it one tap away. Only your own devices can reach that address.</li>
+</ol></div></details>
+<p class="fine">Never send anyone an exchange key, seed phrase or password. This plan never needs one.</p>
+</section>
+
+<section id="faq" aria-labelledby="faq-h">
+<div class="section-head"><h2 id="faq-h">Plan FAQ</h2><div class="rune-rule">{{runes:ASK THE SKALD}}</div></div>
+<details><summary>How does the free week work?</summary><p>You start free. Cancel any time before day 7 and you are not charged. After that the plan renews monthly at $15 until you cancel.</p></details>
+<details><summary>Can I trade real money?</summary><p>Not on this plan. Live trading is a separate, opt-in step with your own keys and limits, and it is locked here.</p></details>
+<details><summary>Does it work on iPhone?</summary><p>The app runs on your Linux PC. Your iPhone or iPad opens it in Safari over your private Tailscale link.</p></details>
+<details><summary>How do I cancel?</summary><p>Message <a href="https://t.me/Joatsupport" target="_blank" rel="noopener noreferrer">Customer support</a> or use the link in your Stripe receipt email.</p></details>
+</section>
+</main>
