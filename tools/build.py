@@ -9,6 +9,7 @@ The layout (nav, footer, fonts) is below. Two markers can be used inside page co
 
     python3 tools/build.py      # writes the .html files at the repo root, ready to deploy as-is
 """
+import hashlib
 import json
 import os
 import re
@@ -16,6 +17,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "site-src")
 SITE = "https://vor7ix.org"
+CSS_VER = hashlib.sha256(open(os.path.join(ROOT, "assets", "site.css"), "rb").read()).hexdigest()[:8]
 
 # Elder Futhark as strokes in a 10 x 16 box (same table as the Gungnir Trade app).
 FUTHARK = {
@@ -82,7 +84,7 @@ LAYOUT = """<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&amp;family=Inter:wght@400;600;700;800&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v={css_ver}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -117,7 +119,7 @@ def build_page(path: str) -> str:
     canonical = SITE + "/" + (out[:-len("index.html")] if out.endswith("index.html") else out)
     canonical = meta.get("canonical", canonical)
     keywords = f'<meta name="keywords" content="{meta["keywords"]}">\n' if meta.get("keywords") else ""
-    html = LAYOUT.format(title=meta["title"], description=meta["description"], canonical=canonical, keywords=keywords, site=SITE, nav=nav,
+    html = LAYOUT.format(title=meta["title"], description=meta["description"], canonical=canonical, keywords=keywords, site=SITE, nav=nav, css_ver=CSS_VER,
                          wl_current=' aria-current="page"' if meta.get("nav") == "waitlist" else "",
                          body=body.strip(), scripts=meta.get("scripts", ""))
     dest = os.path.join(ROOT, out)
