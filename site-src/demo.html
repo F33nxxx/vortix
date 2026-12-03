@@ -1,0 +1,44 @@
+{"out": "demo.html", "canonical": "https://vor7ix.org/demo.html", "title": "Free 30day Demo | Gungnir Trade", "description": "Sign up for a Free 30day Demo of Gungnir Trade in paper trade only mode during beta. Email signup and $0 card verification via Stripe — no money charged today.", "nav": "demo", "scripts": "<script src=\"/assets/demo.js\"></script>\n"}
+<main id="main" class="doc">
+<p class="eyebrow">Beta Lease &middot; Paper Trade Only</p>
+<h1 class="gold-text">Free 30day Demo</h1>
+<div class="rune-rule" style="margin-left:0">{{runes:GUNGNIR DEMO}}</div>
+<p>Lease <strong>Gungnir Trade</strong> free for <strong>30 days in paper-trade-only mode</strong> during beta while we prepare for live launch at the end of the year. Complete email signup and credit card verification below to verify ownership &mdash; <strong>$0.00 is charged today</strong>.</p>
+
+<div class="card" style="margin-top:20px">
+<form id="demo-form" novalidate>
+<h2 style="margin-top:0">1. Email signup</h2>
+<label>Email address
+<input id="demo-email" type="email" required maxlength="200" placeholder="you@example.com" autocomplete="email">
+</label>
+<label style="margin-top:12px">Full name (cardholder)
+<input id="demo-name" type="text" required maxlength="120" placeholder="Your name" autocomplete="name">
+</label>
+
+<h2 style="margin-top:24px">2. Credit card verification ($0.00 charged today)</h2>
+<p class="fine" style="margin-top:0">To verify you are a real owner and prevent duplicate demo abuse, we verify a credit card through <strong>Stripe</strong>. <strong>No money is charged today.</strong> Your 30-day lease runs in <strong>paper trade only</strong> mode during beta until live launch at the end of the year.</p>
+<ul style="margin:12px 0 18px;padding-left:1.2em">
+<li><strong>$0.00 today</strong> &mdash; card authentication only, no upfront charge</li>
+<li><strong>30-day beta lease</strong> &mdash; paper-trade-only mode (practice money, live market data, no real orders)</li>
+<li><strong>Stripe-secured</strong> &mdash; card details are entered directly on Stripe and never touch VOR7IX servers</li>
+</ul>
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:.9rem;margin-bottom:16px;cursor:pointer">
+<input id="demo-agree" type="checkbox" required style="width:auto;margin-top:4px">
+<span>I understand this is a <strong>30-day paper-trade-only beta demo</strong> with <strong>$0 charged today</strong> for card ownership verification, and that Gungnir Trade has no proven edge and is not financial advice.</span>
+</label>
+<button class="btn" id="demo-submit" type="submit" style="width:100%">Continue to Stripe card verification ($0 today)</button>
+<p id="demo-err" class="errmsg" role="alert" hidden></p>
+</form>
+
+<div id="demo-ready" hidden>
+<h2 style="margin-top:0">Email registered &mdash; complete card verification</h2>
+<p>We've recorded <strong id="demo-saved-email"></strong> for your <strong>Free 30day Demo</strong> (paper trade only). Click below to finish <strong>$0.00 credit card verification</strong> on Stripe:</p>
+<div class="cta left" style="margin-top:16px">
+<a class="btn" id="demo-stripe-link" href="https://buy.stripe.com/test_aFa4gB6PyaWI5xmeLs8k802" rel="noopener noreferrer">Verify card on Stripe ($0 today)</a>
+</div>
+<p class="fine" style="margin-top:12px">Need help? Message <a href="https://t.me/Joatsupport" target="_blank" rel="noopener noreferrer">Customer support on Telegram</a>. We never DM first.</p>
+</div>
+</div>
+
+<div class="warn" id="read-this-first" style="margin-top:22px"><b>Read this first.</b> Gungnir Trade is software, not a money printer. It has <strong>no proven edge</strong> and does not promise profits. This 30-day beta demo runs in <strong>paper trade only</strong> mode (no real orders, no exchange keys needed) until live launch at the end of the year. Paper results do not predict live results. Nothing here is financial advice.</div>
+</main>
