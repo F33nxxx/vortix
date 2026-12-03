@@ -286,26 +286,26 @@ footer.site .copy { color: var(--faint); margin: 16px 0 0; }
 
 @keyframes oi-odin {
   /* Off-screen left, swoop up and across. translate offsets are from the spear-tip anchor
-     (left:var(--tx); top:var(--ty)); at 61% they equal -ow/-0.339ow, landing the tip on the chart. */
-  0%   { transform: translate(calc(-113cqw), calc(4cqh)) rotate(-16deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  6%   { transform: translate(calc(-70cqw), calc(-10cqh)) rotate(-12deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  13%  { transform: translate(calc(-40cqw), calc(-36cqh)) rotate(-8deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  18%  { transform: translate(calc(-8cqw), calc(-34cqh)) rotate(-2deg) scale(.78); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  23%  { transform: translate(calc(40cqw), calc(-28cqh)) rotate(10deg) scale(.75); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  23.1% { transform: translate(calc(57cqw), calc(-12cqh)) scaleX(-1) scale(.5); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  31%  { transform: translate(calc(10cqw), calc(-18cqh)) scaleX(-1) scale(.5) rotate(-2deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  40%  { transform: translate(calc(-88cqw), calc(-22cqh)) scaleX(-1) scale(.5) rotate(-4deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  40.1% { transform: translate(calc(-45cqw - var(--ow)), calc(-108cqh)) rotate(24deg) scale(.9); animation-timing-function: ease-out; }
-  45%  { transform: translate(calc(-var(--ow) - var(--backu) - 10cqw), calc(-var(--ow) * .339 - var(--riseu) - 12cqh)) rotate(8deg) scale(.92); animation-timing-function: ease-in-out; }
-  50%  { transform: translate(calc(-var(--ow) - var(--backu)), calc(-var(--ow) * .339 - var(--riseu))) rotate(-6deg) scale(.95); animation-timing-function: ease-in-out; }
-  53%  { transform: translate(calc(-var(--ow) - var(--backu) - 1.5cqw), calc(-var(--ow) * .339 - var(--riseu) - 1.5cqh)) rotate(-11deg) scale(.95); animation-timing-function: cubic-bezier(.7, 0, 1, .7); }
-  56%  { transform: translate(calc(-var(--ow) - var(--backu) - 3cqw), calc(-var(--ow) * .339 - var(--riseu) - 3cqh)) rotate(-16deg) scale(.95); animation-timing-function: cubic-bezier(.7, 0, 1, .7); }
-  58%  { transform: translate(calc(-var(--ow) - 1cqw), calc(-var(--ow) * .339 - 1cqh)) rotate(6deg) scale(.98); animation-timing-function: ease-out; }
-  61%  { transform: translate(calc(-var(--ow)), calc(-var(--ow) * .339)) rotate(var(--da)) scale(1); animation-timing-function: ease-out; }
-  64%  { transform: translate(calc(-var(--ow) + 4cqw), calc(-var(--ow) * .339 + 3cqh)) rotate(var(--da)) scale(1); animation-timing-function: ease-in-out; }
-  67%  { transform: translate(calc(-var(--ow) + 6cqw), calc(-var(--ow) * .339 + 1cqh)) rotate(4deg) scale(1); animation-timing-function: ease-in; }
-  72%  { transform: translate(calc(10cqw), calc(-45cqh)) rotate(-12deg) scale(.9); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  78%, 100% { transform: translate(calc(52cqw), calc(-98cqh)) rotate(-30deg) scale(.8); }
+     (left:var(--tx); top:var(--ty)); at 61% they equal -1*ow / -0.339*ow, landing the tip on the chart. */
+  0%   { transform: translate3d(-113cqw, 4cqh, 0) rotate(-16deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  6%   { transform: translate3d(-70cqw, -10cqh, 0) rotate(-12deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  13%  { transform: translate3d(-40cqw, -36cqh, 0) rotate(-8deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  18%  { transform: translate3d(-8cqw, -34cqh, 0) rotate(-2deg) scale(.78); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  23%  { transform: translate3d(40cqw, -28cqh, 0) rotate(10deg) scale(.75); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  23.1% { transform: translate3d(57cqw, -12cqh, 0) scaleX(-1) scale(.5); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  31%  { transform: translate3d(10cqw, -18cqh, 0) scaleX(-1) scale(.5) rotate(-2deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  40%  { transform: translate3d(-88cqw, -22cqh, 0) scaleX(-1) scale(.5) rotate(-4deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  40.1% { transform: translate3d(calc(-45cqw - var(--ow)), -108cqh, 0) rotate(24deg) scale(.9); animation-timing-function: ease-out; }
+  45%  { transform: translate3d(calc(-1 * var(--ow) - var(--backu) - 10cqw), calc(-0.339 * var(--ow) - var(--riseu) - 12cqh), 0) rotate(8deg) scale(.92); animation-timing-function: ease-in-out; }
+  50%  { transform: translate3d(calc(-1 * var(--ow) - var(--backu)), calc(-0.339 * var(--ow) - var(--riseu)), 0) rotate(-6deg) scale(.95); animation-timing-function: ease-in-out; }
+  53%  { transform: translate3d(calc(-1 * var(--ow) - var(--backu) - 1.5cqw), calc(-0.339 * var(--ow) - var(--riseu) - 1.5cqh), 0) rotate(-11deg) scale(.95); animation-timing-function: cubic-bezier(.7, 0, 1, .7); }
+  56%  { transform: translate3d(calc(-1 * var(--ow) - var(--backu) - 3cqw), calc(-0.339 * var(--ow) - var(--riseu) - 3cqh), 0) rotate(-16deg) scale(.95); animation-timing-function: cubic-bezier(.7, 0, 1, .7); }
+  58%  { transform: translate3d(calc(-1 * var(--ow) - 1cqw), calc(-0.339 * var(--ow) - 1cqh), 0) rotate(6deg) scale(.98); animation-timing-function: ease-out; }
+  61%  { transform: translate3d(calc(-1 * var(--ow)), calc(-0.339 * var(--ow)), 0) rotate(var(--da)) scale(1); animation-timing-function: ease-out; }
+  64%  { transform: translate3d(calc(-1 * var(--ow) + 4cqw), calc(-0.339 * var(--ow) + 3cqh), 0) rotate(var(--da)) scale(1); animation-timing-function: ease-in-out; }
+  67%  { transform: translate3d(calc(-1 * var(--ow) + 6cqw), calc(-0.339 * var(--ow) + 1cqh), 0) rotate(4deg) scale(1); animation-timing-function: ease-in; }
+  72%  { transform: translate3d(10cqw, -45cqh, 0) rotate(-12deg) scale(.9); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  78%, 100% { transform: translate3d(52cqw, -98cqh, 0) rotate(-30deg) scale(.8); }
 }
 @keyframes oi-pose-fly { 0% { opacity: 1; } 54% { opacity: 1; } 58% { opacity: 0; } 66% { opacity: 0; } 70% { opacity: 1; } 100% { opacity: 1; } }
 @keyframes oi-pose-lunge { 0% { opacity: 0; } 54% { opacity: 0; } 58% { opacity: 1; } 66% { opacity: 1; } 70% { opacity: 0; } 100% { opacity: 0; } }
