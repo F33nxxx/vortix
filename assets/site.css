@@ -208,10 +208,7 @@ footer.site .copy { color: var(--faint); margin: 16px 0 0; }
    layout thrash — with dense keyframes so the flight path eases smoothly at display refresh. */
 .intro {
   --T: 10s; --ow: clamp(220px, 28vw, 440px); --tx: 68%; --ty: 38%; --tw: clamp(170px, 18vw, 280px);
-  --da: 28deg; --back: 22%; --rise: 24%;
-  /* container-relative units (1cqw = 1% of .intro width, 1cqh = 1% of its height) */
-  --txu: 68cqw; --tyu: 38cqh; --backu: 22cqw; --riseu: 24cqh;
-  container-type: size;
+  --da: 28deg; --bx: -22vw; --by: -18vh; --bx2: -25vw; --by2: -21vh;
   position: relative; height: clamp(560px, calc(100svh - 64px), 860px); overflow: hidden; background: #07080a; isolation: isolate;
 }
 .intro-stage { position: absolute; inset: 0; animation: oi-shake var(--T) linear infinite; }
@@ -268,11 +265,11 @@ footer.site .copy { color: var(--faint); margin: 16px 0 0; }
 .oi-sparks i:nth-child(7) { --a: 270deg; } .oi-sparks i:nth-child(8) { --a: 315deg; }
 .oi-sparks i:nth-child(even) { background: #57d18a; box-shadow: 0 0 10px #57d18a; }
 
-/* Odin — anchored by the spear tip (left/top = chart centre); all motion is transform-only */
+/* Odin — anchored at the strike position (spear tip on chart centre); all motion is pure GPU translate3d */
 .oi-odin { position: absolute; width: var(--ow); height: calc(var(--ow) * .757); transform-origin: 100% 44.8%;
-  left: var(--tx); top: var(--ty);
-  transform: translate(-100%, -44.8%) rotate(var(--da));
-  animation: oi-odin var(--T) linear infinite; will-change: transform, opacity; backface-visibility: hidden; }
+  left: calc(var(--tx) - var(--ow)); top: calc(var(--ty) - var(--ow) * .339);
+  transform: translate3d(0, 0, 0) rotate(var(--da));
+  animation: oi-odin var(--T) linear infinite; will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .oi-odin img { position: absolute; left: 0; width: 100%; height: auto; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .55)); }
 .oi-fly { top: calc(var(--ow) * -.159); opacity: 0; animation: oi-pose-fly var(--T) ease-in-out infinite; will-change: opacity; }
 .oi-lunge { top: 0; animation: oi-pose-lunge var(--T) ease-in-out infinite; will-change: opacity; }
@@ -285,27 +282,26 @@ footer.site .copy { color: var(--faint); margin: 16px 0 0; }
   animation: oi-flashscreen var(--T) ease-out infinite; }
 
 @keyframes oi-odin {
-  /* Off-screen left, swoop up and across. translate offsets are from the spear-tip anchor
-     (left:var(--tx); top:var(--ty)); at 61% they equal -1*ow / -0.339*ow, landing the tip on the chart. */
-  0%   { transform: translate3d(-113cqw, 4cqh, 0) rotate(-16deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  6%   { transform: translate3d(-70cqw, -10cqh, 0) rotate(-12deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  13%  { transform: translate3d(-40cqw, -36cqh, 0) rotate(-8deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  18%  { transform: translate3d(-8cqw, -34cqh, 0) rotate(-2deg) scale(.78); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  23%  { transform: translate3d(40cqw, -28cqh, 0) rotate(10deg) scale(.75); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  23.1% { transform: translate3d(57cqw, -12cqh, 0) scaleX(-1) scale(.5); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  31%  { transform: translate3d(10cqw, -18cqh, 0) scaleX(-1) scale(.5) rotate(-2deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  40%  { transform: translate3d(-88cqw, -22cqh, 0) scaleX(-1) scale(.5) rotate(-4deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  40.1% { transform: translate3d(calc(-45cqw - var(--ow)), -108cqh, 0) rotate(24deg) scale(.9); animation-timing-function: ease-out; }
-  45%  { transform: translate3d(calc(-1 * var(--ow) - var(--backu) - 10cqw), calc(-0.339 * var(--ow) - var(--riseu) - 12cqh), 0) rotate(8deg) scale(.92); animation-timing-function: ease-in-out; }
-  50%  { transform: translate3d(calc(-1 * var(--ow) - var(--backu)), calc(-0.339 * var(--ow) - var(--riseu)), 0) rotate(-6deg) scale(.95); animation-timing-function: ease-in-out; }
-  53%  { transform: translate3d(calc(-1 * var(--ow) - var(--backu) - 1.5cqw), calc(-0.339 * var(--ow) - var(--riseu) - 1.5cqh), 0) rotate(-11deg) scale(.95); animation-timing-function: cubic-bezier(.7, 0, 1, .7); }
-  56%  { transform: translate3d(calc(-1 * var(--ow) - var(--backu) - 3cqw), calc(-0.339 * var(--ow) - var(--riseu) - 3cqh), 0) rotate(-16deg) scale(.95); animation-timing-function: cubic-bezier(.7, 0, 1, .7); }
-  58%  { transform: translate3d(calc(-1 * var(--ow) - 1cqw), calc(-0.339 * var(--ow) - 1cqh), 0) rotate(6deg) scale(.98); animation-timing-function: ease-out; }
-  61%  { transform: translate3d(calc(-1 * var(--ow)), calc(-0.339 * var(--ow)), 0) rotate(var(--da)) scale(1); animation-timing-function: ease-out; }
-  64%  { transform: translate3d(calc(-1 * var(--ow) + 4cqw), calc(-0.339 * var(--ow) + 3cqh), 0) rotate(var(--da)) scale(1); animation-timing-function: ease-in-out; }
-  67%  { transform: translate3d(calc(-1 * var(--ow) + 6cqw), calc(-0.339 * var(--ow) + 1cqh), 0) rotate(4deg) scale(1); animation-timing-function: ease-in; }
-  72%  { transform: translate3d(10cqw, -45cqh, 0) rotate(-12deg) scale(.9); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  78%, 100% { transform: translate3d(52cqw, -98cqh, 0) rotate(-30deg) scale(.8); }
+  /* Pure vw/vh translate3d offsets from the strike anchor (no cqw/cqh so iOS WebKit animates at 60/120fps) */
+  0%    { transform: translate3d(-105vw, 12vh, 0) rotate(-16deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  6%    { transform: translate3d(-62vw, -4vh, 0) rotate(-12deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  13%   { transform: translate3d(-22vw, -22vh, 0) rotate(-8deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  18%   { transform: translate3d(18vw, -20vh, 0) rotate(-2deg) scale(.78); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  23%   { transform: translate3d(68vw, -16vh, 0) rotate(10deg) scale(.75); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  23.1% { transform: translate3d(85vw, -4vh, 0) scaleX(-1) scale(.5); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  31%   { transform: translate3d(20vw, -8vh, 0) scaleX(-1) scale(.5) rotate(-2deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  40%   { transform: translate3d(-85vw, -12vh, 0) scaleX(-1) scale(.5) rotate(-4deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  40.1% { transform: translate3d(-45vw, -78vh, 0) rotate(24deg) scale(.9); animation-timing-function: ease-out; }
+  45%   { transform: translate3d(-32vw, -30vh, 0) rotate(8deg) scale(.92); animation-timing-function: ease-in-out; }
+  50%   { transform: translate3d(var(--bx), var(--by), 0) rotate(-6deg) scale(.95); animation-timing-function: ease-in-out; }
+  53%   { transform: translate3d(var(--bx2), var(--by2), 0) rotate(-11deg) scale(.95); animation-timing-function: cubic-bezier(.7, 0, 1, .7); }
+  56%   { transform: translate3d(var(--bx2), var(--by2), 0) rotate(-16deg) scale(.95); animation-timing-function: cubic-bezier(.7, 0, 1, .7); }
+  58%   { transform: translate3d(-4vw, -3vh, 0) rotate(6deg) scale(.98); animation-timing-function: ease-out; }
+  61%   { transform: translate3d(0, 0, 0) rotate(var(--da)) scale(1); animation-timing-function: ease-out; }
+  64%   { transform: translate3d(4vw, 3vh, 0) rotate(var(--da)) scale(1); animation-timing-function: ease-in-out; }
+  67%   { transform: translate3d(6vw, 1vh, 0) rotate(4deg) scale(1); animation-timing-function: ease-in; }
+  72%   { transform: translate3d(38vw, -30vh, 0) rotate(-12deg) scale(.9); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  78%, 100% { transform: translate3d(85vw, -75vh, 0) rotate(-30deg) scale(.8); }
 }
 @keyframes oi-pose-fly { 0% { opacity: 1; } 54% { opacity: 1; } 58% { opacity: 0; } 66% { opacity: 0; } 70% { opacity: 1; } 100% { opacity: 1; } }
 @keyframes oi-pose-lunge { 0% { opacity: 0; } 54% { opacity: 0; } 58% { opacity: 1; } 66% { opacity: 1; } 70% { opacity: 0; } 100% { opacity: 0; } }
@@ -348,8 +344,7 @@ footer.site .copy { color: var(--faint); margin: 16px 0 0; }
 .intro-down { margin-top: 4px; color: var(--gold); text-decoration: none; font-size: 30px; line-height: 1; animation: oi-bob 2.4s ease-in-out infinite; }
 @keyframes oi-bob { 50% { transform: translateY(6px); } }
 @media (max-width: 700px) {
-  .intro { --ow: 60vw; --tx: 68%; --ty: 34%; --tw: 46vw; --da: 38deg; --back: 8%; --rise: 16%;
-    --tyu: 34cqh; --backu: 8cqw; --riseu: 16cqh; }
+  .intro { --ow: 60vw; --tx: 68%; --ty: 34%; --tw: 46vw; --da: 38deg; --bx: -8vw; --by: -12vh; --bx2: -11vw; --by2: -15vh; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
