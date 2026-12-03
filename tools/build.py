@@ -60,7 +60,7 @@ EMBLEM = ('<span class="emblem-big" aria-hidden="true"><img class="raven" src="/
           '<img class="spear" src="/assets/gungnir.svg" alt=""><img class="raven" src="/assets/munin.png" alt=""></span>')
 
 NAV = [("home", "/", "Home"), ("gungnir", "/gungnir/", "Gungnir Trade"), ("pricing", "/gungnir/#pricing", "Pricing"),
-       ("faq", "/gungnir/#faq", "FAQ"), ("contact", "/contact.html", "Contact"), ("login", "/app/login.html", "Member login")]
+       ("faq", "/gungnir/#faq", "FAQ"), ("trial", "/gungnir_trade", "Free trial"), ("contact", "/contact.html", "Contact"), ("login", "/app/login.html", "Member login")]
 
 LAYOUT = """<!doctype html>
 <html lang="en">
@@ -69,7 +69,7 @@ LAYOUT = """<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{description}">
-<meta name="theme-color" content="#0b0d10">
+{keywords}<meta name="theme-color" content="#0b0d10">
 <link rel="canonical" href="{canonical}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VOR7IX">
@@ -95,7 +95,7 @@ LAYOUT = """<!doctype html>
 {body}
 <footer class="site"><div class="in">
 <p><strong>Risk disclosure.</strong> Gungnir Trade is software, not a money printer. It has no proven edge, and trading crypto, stocks, event contracts, or prediction markets can lose money, including all the money in your account. Nothing on this site is financial, investment, legal, or tax advice, and we make no profit promises. Paper (simulated) results and any past results do not predict future results, and we do not publish backtest or paper P&amp;L figures. You keep custody of your own funds and API keys. Check that each venue is legal and available where you live.</p>
-<div class="links"><a href="/">Home</a><a href="/gungnir/">Gungnir Trade</a><a href="/gungnir/#pricing">Pricing</a><a href="/waitlist.html">Waitlist</a><a href="/contact.html">Contact</a><a href="/app/login.html">Member login</a><a href="/terms.html">Terms (draft)</a><a href="/privacy.html">Privacy (draft)</a></div>
+<div class="links"><a href="/">Home</a><a href="/gungnir/">Gungnir Trade</a><a href="/gungnir/#pricing">Pricing</a><a href="/gungnir_trade">Free trial</a><a href="/waitlist.html">Waitlist</a><a href="/contact.html">Contact</a><a href="/app/login.html">Member login</a><a href="/terms.html">Terms (draft)</a><a href="/privacy.html">Privacy (draft)</a></div>
 <div class="links"><span>Telegram:</span><a href="https://t.me/+bNcKc5QYFd40Mjdh" target="_blank" rel="noopener noreferrer">Gungnir Trade room</a><a href="https://t.me/Joatsupport" target="_blank" rel="noopener noreferrer">Customer support</a><span>&middot;</span><a href="mailto:jackdonovan@vor7ix.org">Business: jackdonovan@vor7ix.org</a></div>
 <p class="copy">&copy; 2026 VOR7IX &middot; Gungnir Trade &middot; vor7ix.org</p>
 </div></footer>
@@ -115,7 +115,9 @@ def build_page(path: str) -> str:
                   for key, href, label in NAV)
     out = meta["out"]
     canonical = SITE + "/" + (out[:-len("index.html")] if out.endswith("index.html") else out)
-    html = LAYOUT.format(title=meta["title"], description=meta["description"], canonical=canonical, site=SITE, nav=nav,
+    canonical = meta.get("canonical", canonical)
+    keywords = f'<meta name="keywords" content="{meta["keywords"]}">\n' if meta.get("keywords") else ""
+    html = LAYOUT.format(title=meta["title"], description=meta["description"], canonical=canonical, keywords=keywords, site=SITE, nav=nav,
                          wl_current=' aria-current="page"' if meta.get("nav") == "waitlist" else "",
                          body=body.strip(), scripts=meta.get("scripts", ""))
     dest = os.path.join(ROOT, out)

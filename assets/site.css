@@ -339,3 +339,15 @@ footer.site .copy { color: var(--faint); margin: 16px 0 0; }
   .intro *, .intro-stage { animation: none !important; }
   .oi-fly { opacity: 0; }
 }
+
+/* Gungnir_trade subscription page */
+.hashtags { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px 0 0; padding: 0; list-style: none; }
+.hashtags li { padding: 3px 12px; border: 1px solid rgba(214, 170, 62, .45); border-radius: 999px; color: var(--gold-hi); font-size: .85rem; letter-spacing: .04em; }
+.offer { max-width: 520px; margin: 28px auto; text-align: center; }
+.offer .amt { font: 800 2.6rem/1.1 var(--font); margin: 6px 0 2px; }
+.offer .amt small { font-size: 1rem; font-weight: 600; color: var(--muted); }
+.offer ul { text-align: left; display: inline-block; margin: 10px 0 18px; padding-left: 1.1em; }
+.offer .btn { width: 100%; }
+.steps { padding-left: 1.2em; }
+.steps li { margin-bottom: 8px; }
+.steps code, .doc code { font-family: "Space Mono", monospace; font-size: .88em; color: #ecdcae; }
