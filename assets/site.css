@@ -75,7 +75,7 @@ p { margin: 0 0 1em; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 8px;
   border: 1px solid var(--gold-lo); text-decoration: none; font: 700 .98rem var(--font); letter-spacing: .02em; cursor: pointer;
   color: var(--on-gold); background: linear-gradient(180deg, #f0cf72, var(--gold) 55%, #b58a26);
-  box-shadow: inset 0 1px 0 rgba(255, 245, 200, .5), 0 6px 24px rgba(214, 170, 62, .18); transition: filter .15s, transform .15s; }
+  box-shadow: inset 0 1px 0 rgba(255, 245, 200, .5), 0 6px 24px rgba(214, 170, 62, .18); transition: filter .25s cubic-bezier(.4, 0, .2, 1), transform .25s cubic-bezier(.4, 0, .2, 1); will-change: transform, filter; }
 .btn:hover { color: var(--on-gold); filter: brightness(1.08); transform: translateY(-1px); }
 .btn.ghost { color: var(--text); background: transparent; border-color: var(--border-strong); box-shadow: none; }
 .btn.ghost:hover { border-color: var(--gold); color: var(--gold-hi); }
@@ -202,11 +202,16 @@ footer.site .copy { color: var(--faint); margin: 16px 0 0; }
 }
 
 /* --- animated intro: Odin flies around and spears a green chart (10 s loop) ---
-   Odin is two cut-out poses (odin-fly.webp, odin-lunge.webp) swapped by the animation. His box
-   pivots on the spear tip, so at the strike the tip lands on the chart's centre at any size. */
+   Odin is two cut-out poses (odin-fly.webp, odin-lunge.webp) cross-faded by the animation.
+   His box pivots on the spear tip, so at the strike the tip lands on the chart's centre at any size.
+   Movement is transform-only (translate3d/rotate/scale) on the GPU compositor — no left/top
+   layout thrash — with dense keyframes so the flight path eases smoothly at display refresh. */
 .intro {
   --T: 10s; --ow: clamp(220px, 28vw, 440px); --tx: 68%; --ty: 38%; --tw: clamp(170px, 18vw, 280px);
   --da: 28deg; --back: 22%; --rise: 24%;
+  /* container-relative units (1cqw = 1% of .intro width, 1cqh = 1% of its height) */
+  --txu: 68cqw; --tyu: 38cqh; --backu: 22cqw; --riseu: 24cqh;
+  container-type: size;
   position: relative; height: clamp(560px, calc(100svh - 64px), 860px); overflow: hidden; background: #07080a; isolation: isolate;
 }
 .intro-stage { position: absolute; inset: 0; animation: oi-shake var(--T) linear infinite; }
@@ -220,12 +225,12 @@ footer.site .copy { color: var(--faint); margin: 16px 0 0; }
 .oi-candles .r { stroke: #e0484f; stroke-width: 1.5; }
 .oi-candles .gb { fill: #57d18a; }
 .oi-candles .rb { fill: #e0484f; }
-.oi-aurora { animation: oi-aurora 14s ease-in-out infinite; }
-.oi-stars circle { fill: #f6dc8a; opacity: .5; animation: oi-twinkle 5s ease-in-out infinite; }
+.oi-aurora { animation: oi-aurora 14s ease-in-out infinite; will-change: transform, opacity; }
+.oi-stars circle { fill: #f6dc8a; opacity: .5; animation: oi-twinkle 5s ease-in-out infinite; will-change: opacity; }
 .oi-stars circle:nth-child(3n) { animation-delay: -2s; }
 .oi-stars circle:nth-child(3n+1) { animation-delay: -3.5s; }
 .oi-far { opacity: .5; filter: blur(.8px); }
-.oi-drift { animation: oi-drift linear infinite; }
+.oi-drift { animation: oi-drift linear infinite; will-change: transform; }
 .d1 { animation-duration: 24s; }
 .d2 { animation-duration: 30s; animation-delay: -12s; }
 .d3 { animation-duration: 27s; animation-delay: -20s; }
@@ -263,13 +268,14 @@ footer.site .copy { color: var(--faint); margin: 16px 0 0; }
 .oi-sparks i:nth-child(7) { --a: 270deg; } .oi-sparks i:nth-child(8) { --a: 315deg; }
 .oi-sparks i:nth-child(even) { background: #57d18a; box-shadow: 0 0 10px #57d18a; }
 
-/* Odin */
+/* Odin — anchored by the spear tip (left/top = chart centre); all motion is transform-only */
 .oi-odin { position: absolute; width: var(--ow); height: calc(var(--ow) * .757); transform-origin: 100% 44.8%;
-  left: calc(var(--tx) - var(--ow)); top: calc(var(--ty) - var(--ow) * .339); transform: rotate(var(--da));
-  animation: oi-odin var(--T) linear infinite; will-change: left, top, transform; }
+  left: var(--tx); top: var(--ty);
+  transform: translate(-100%, -44.8%) rotate(var(--da));
+  animation: oi-odin var(--T) linear infinite; will-change: transform, opacity; backface-visibility: hidden; }
 .oi-odin img { position: absolute; left: 0; width: 100%; height: auto; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .55)); }
-.oi-fly { top: calc(var(--ow) * -.159); opacity: 0; animation: oi-pose-fly var(--T) steps(1, end) infinite; }
-.oi-lunge { top: 0; animation: oi-pose-lunge var(--T) steps(1, end) infinite; }
+.oi-fly { top: calc(var(--ow) * -.159); opacity: 0; animation: oi-pose-fly var(--T) ease-in-out infinite; will-change: opacity; }
+.oi-lunge { top: 0; animation: oi-pose-lunge var(--T) ease-in-out infinite; will-change: opacity; }
 .oi-trail { position: absolute; right: 55%; top: 20%; width: 110%; height: 50%; opacity: 0; border-radius: 50%;
   background: repeating-linear-gradient(180deg, transparent 0 10px, rgba(246, 220, 138, .55) 10px 12px, transparent 12px 22px);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000); mask-image: linear-gradient(90deg, transparent, #000);
@@ -279,21 +285,30 @@ footer.site .copy { color: var(--faint); margin: 16px 0 0; }
   animation: oi-flashscreen var(--T) ease-out infinite; }
 
 @keyframes oi-odin {
-  0% { left: -45%; top: 42%; transform: rotate(-16deg) scale(.8); }
-  13% { left: 28%; top: 2%; transform: rotate(-8deg) scale(.8); }
-  23% { left: 108%; top: 10%; transform: rotate(10deg) scale(.75); }
-  23.1% { left: 125%; top: 26%; transform: scaleX(-1) scale(.5); }
-  40% { left: -20%; top: 16%; transform: scaleX(-1) scale(.5) rotate(-4deg); }
-  40.1% { left: calc(var(--tx) - var(--ow) - 45%); top: -70%; transform: rotate(24deg) scale(.9); animation-timing-function: ease-out; }
-  50% { left: calc(var(--tx) - var(--ow) - var(--back)); top: calc(var(--ty) - var(--ow) * .339 - var(--rise)); transform: rotate(-6deg) scale(.95); animation-timing-function: ease-in-out; }
-  56% { left: calc(var(--tx) - var(--ow) - var(--back) - 3%); top: calc(var(--ty) - var(--ow) * .339 - var(--rise) - 3%); transform: rotate(-16deg) scale(.95); animation-timing-function: cubic-bezier(.7, 0, 1, .7); }
-  61% { left: calc(var(--tx) - var(--ow)); top: calc(var(--ty) - var(--ow) * .339); transform: rotate(var(--da)) scale(1); animation-timing-function: ease-out; }
-  64% { left: calc(var(--tx) - var(--ow) + 4%); top: calc(var(--ty) - var(--ow) * .339 + 3%); transform: rotate(var(--da)) scale(1); }
-  67% { left: calc(var(--tx) - var(--ow) + 6%); top: calc(var(--ty) - var(--ow) * .339 + 1%); transform: rotate(4deg) scale(1); animation-timing-function: ease-in; }
-  78%, 100% { left: 120%; top: -60%; transform: rotate(-30deg) scale(.8); }
+  /* Off-screen left, swoop up and across. translate offsets are from the spear-tip anchor
+     (left:var(--tx); top:var(--ty)); at 61% they equal -ow/-0.339ow, landing the tip on the chart. */
+  0%   { transform: translate(calc(-113cqw), calc(4cqh)) rotate(-16deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  6%   { transform: translate(calc(-70cqw), calc(-10cqh)) rotate(-12deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  13%  { transform: translate(calc(-40cqw), calc(-36cqh)) rotate(-8deg) scale(.8); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  18%  { transform: translate(calc(-8cqw), calc(-34cqh)) rotate(-2deg) scale(.78); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  23%  { transform: translate(calc(40cqw), calc(-28cqh)) rotate(10deg) scale(.75); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  23.1% { transform: translate(calc(57cqw), calc(-12cqh)) scaleX(-1) scale(.5); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  31%  { transform: translate(calc(10cqw), calc(-18cqh)) scaleX(-1) scale(.5) rotate(-2deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  40%  { transform: translate(calc(-88cqw), calc(-22cqh)) scaleX(-1) scale(.5) rotate(-4deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  40.1% { transform: translate(calc(-45cqw - var(--ow)), calc(-108cqh)) rotate(24deg) scale(.9); animation-timing-function: ease-out; }
+  45%  { transform: translate(calc(-var(--ow) - var(--backu) - 10cqw), calc(-var(--ow) * .339 - var(--riseu) - 12cqh)) rotate(8deg) scale(.92); animation-timing-function: ease-in-out; }
+  50%  { transform: translate(calc(-var(--ow) - var(--backu)), calc(-var(--ow) * .339 - var(--riseu))) rotate(-6deg) scale(.95); animation-timing-function: ease-in-out; }
+  53%  { transform: translate(calc(-var(--ow) - var(--backu) - 1.5cqw), calc(-var(--ow) * .339 - var(--riseu) - 1.5cqh)) rotate(-11deg) scale(.95); animation-timing-function: cubic-bezier(.7, 0, 1, .7); }
+  56%  { transform: translate(calc(-var(--ow) - var(--backu) - 3cqw), calc(-var(--ow) * .339 - var(--riseu) - 3cqh)) rotate(-16deg) scale(.95); animation-timing-function: cubic-bezier(.7, 0, 1, .7); }
+  58%  { transform: translate(calc(-var(--ow) - 1cqw), calc(-var(--ow) * .339 - 1cqh)) rotate(6deg) scale(.98); animation-timing-function: ease-out; }
+  61%  { transform: translate(calc(-var(--ow)), calc(-var(--ow) * .339)) rotate(var(--da)) scale(1); animation-timing-function: ease-out; }
+  64%  { transform: translate(calc(-var(--ow) + 4cqw), calc(-var(--ow) * .339 + 3cqh)) rotate(var(--da)) scale(1); animation-timing-function: ease-in-out; }
+  67%  { transform: translate(calc(-var(--ow) + 6cqw), calc(-var(--ow) * .339 + 1cqh)) rotate(4deg) scale(1); animation-timing-function: ease-in; }
+  72%  { transform: translate(calc(10cqw), calc(-45cqh)) rotate(-12deg) scale(.9); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  78%, 100% { transform: translate(calc(52cqw), calc(-98cqh)) rotate(-30deg) scale(.8); }
 }
-@keyframes oi-pose-fly { 0% { opacity: 1; } 56% { opacity: 0; } 67% { opacity: 1; } }
-@keyframes oi-pose-lunge { 0% { opacity: 0; } 56% { opacity: 1; } 67% { opacity: 0; } }
+@keyframes oi-pose-fly { 0% { opacity: 1; } 54% { opacity: 1; } 58% { opacity: 0; } 66% { opacity: 0; } 70% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes oi-pose-lunge { 0% { opacity: 0; } 54% { opacity: 0; } 58% { opacity: 1; } 66% { opacity: 1; } 70% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes oi-trail { 0%, 55% { opacity: 0; } 57%, 61% { opacity: 1; } 65%, 100% { opacity: 0; } }
 @keyframes oi-target {
   0% { opacity: 0; transform: translateY(-40px) scale(.6) rotate(-8deg); }
@@ -333,11 +348,15 @@ footer.site .copy { color: var(--faint); margin: 16px 0 0; }
 .intro-down { margin-top: 4px; color: var(--gold); text-decoration: none; font-size: 30px; line-height: 1; animation: oi-bob 2.4s ease-in-out infinite; }
 @keyframes oi-bob { 50% { transform: translateY(6px); } }
 @media (max-width: 700px) {
-  .intro { --ow: 60vw; --tx: 68%; --ty: 34%; --tw: 46vw; --da: 38deg; --back: 8%; --rise: 16%; }
+  .intro { --ow: 60vw; --tx: 68%; --ty: 34%; --tw: 46vw; --da: 38deg; --back: 8%; --rise: 16%;
+    --tyu: 34cqh; --backu: 8cqw; --riseu: 16cqh; }
 }
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
   .intro *, .intro-stage { animation: none !important; }
   .oi-fly { opacity: 0; }
+  .oi-lunge { opacity: 1; }
 }
 
 /* Gungnir_trade subscription page */
