@@ -1,7 +1,11 @@
-# vor7ix.org
+# vor7ix.org (Vortix / VOR7IX umbrella)
 
-The VOR7IX site: home of **Gungnir Trade** (formerly JACK OF ALL TRADES). Static HTML and CSS in a
-Viking style that matches the Gungnir Trade app: dark iron, gold, Cinzel headings, knotwork and runes.
+**Vortix (VOR7IX)** is the umbrella brand and public website that all projects live under
+(including **`GUNGNIR_TRADE`**, the successor to JACK OF ALL TRADES / JOAT). This repo
+(`~/vortix`, `F33nxxx/vortix`) is **separate from the `GUNGNIR_TRADE` main build**.
+
+Static HTML and CSS in a Viking style that matches the `GUNGNIR_TRADE` app: dark iron, gold,
+Cinzel headings, knotwork and runes.
 
 ## Pages
 
