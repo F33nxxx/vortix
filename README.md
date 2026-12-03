@@ -47,9 +47,7 @@ tools/deploy.sh --live     # production: vor7ix.org
 ```
 
 The script builds the pages and uploads them with `_headers` (security headers), `_redirects`,
-`_routes.json` and the `functions/` forwarder. $MISHKIT is discontinued for now: `/mishkit/`
-links redirect to the home page, and its pages are kept in the
-[MISHKIT](https://github.com/F33nxxx/MISHKIT) repo.
+`_routes.json` and the `functions/` forwarder.
 
 **The back end is not in this repo.** The waitlist (`/api/waitlist`), member login (`/api/app/...`),
 member area (`/app/...`) and voucher pre-order (`/api/voucher`) are Pages Functions from the old
@@ -63,7 +61,5 @@ Netlify (`vortixtechnology`) also builds a preview from this repo; it is not wha
 
 The pricing buttons still use **Stripe test-mode** checkout links (`buy.stripe.com/test_...`), as the
 live site did. Swap in live links before taking real payments.
-
-$MISHKIT has moved to its own project and is no longer part of this site.
 
 The older Grok Bot template catalog is in `TEMPLATES.md`.

@@ -1,6 +1,6 @@
 // Forwards back-end requests to the deployment that holds the original back end.
 //
-// The waitlist, member login, member area (/app/...) and $MISHKIT voucher endpoints were written
+// The waitlist, member login, member area (/app/...) and legacy voucher endpoints were written
 // for the JACK OF ALL TRADES site and deployed to Pages project "vor7ix-site" on 2026-10-30
 // (deployment 6d817d22). Their source is not in any repository, so this deployment keeps
 // them running by forwarding to that deployment's permanent address, which still has the
