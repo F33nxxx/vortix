@@ -1,7 +1,7 @@
 # vor7ix.org
 
-The VOR7IX site: home of **Gungnir Trade** (formerly JACK OF ALL TRADES). Static HTML and CSS in a
-Viking style that matches the Gungnir Trade app: dark iron, gold, Cinzel headings, knotwork and runes.
+The VOR7IX site: home of **Gungnir Trade** (formerly JACK OF ALL TRADES). 
+automatic trade platform for jupiter and kalshi
 
 ## Pages
 
