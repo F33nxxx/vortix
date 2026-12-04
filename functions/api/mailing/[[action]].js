@@ -9,6 +9,14 @@
 //
 // KV layout:  sub:<email>            current record {email,status,token,consentText,consentAt,ip,country,ua,source,...}
 //             ledger:<iso>:<rand>    one immutable event per subscribe / unsubscribe
+//
+// Welcome email via Resend (if WELCOME_ENABLED === "true" and RESEND_API_KEY is set):
+// After a successful new subscribe or resubscribe, sends one welcome email through Resend.
+// Records welcome_sent: true, welcomeSentAt, welcomeMessageId on success.
+// On failure, records welcomeError but still returns {ok: true} so the form doesn't break.
+
+import { buildWelcomeEmail, getFromAddress, getReplyTo } from "../_lib/welcome-email.js";
+
 export const CONSENT_TEXT =
   "I agree to receive emails from VOR7IX about Gungnir Trade, new offers and product news. I can unsubscribe at any time.";
 
@@ -29,6 +37,73 @@ async function ledger(kv, event, rec, extra = {}) {
   const at = new Date().toISOString();
   const entry = { event, at, email: rec.email, source: rec.source, ip: rec.ip, country: rec.country, ua: rec.ua, ...extra };
   await kv.put(`ledger:${at}:${rand(4)}`, JSON.stringify(entry));
+}
+
+async function sendWelcomeEmail(env, rec) {
+  if (env.WELCOME_ENABLED !== "true") {
+    return { sent: false, reason: "welcome_disabled" };
+  }
+  
+  if (!env.RESEND_API_KEY) {
+    return { sent: false, reason: "api_key_not_set", error: "RESEND_API_KEY not configured" };
+  }
+  
+  if (rec.welcome_sent || rec.welcomeSentAt) {
+    return { sent: false, reason: "already_sent" };
+  }
+  
+  if (rec.status !== "subscribed") {
+    return { sent: false, reason: "not_subscribed" };
+  }
+  
+  const unsubscribeUrl = `https://vor7ix.org/api/mailing/unsubscribe?e=${encodeURIComponent(rec.email)}&t=${rec.token}`;
+  const { subject, text, html } = buildWelcomeEmail(rec, unsubscribeUrl);
+  const fromAddress = getFromAddress(env);
+  const replyTo = getReplyTo(env);
+  
+  const idempotencyKey = `sub:${rec.email}:welcome`;
+  
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+  
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify({
+        from: fromAddress,
+        to: rec.email,
+        reply_to: replyTo,
+        subject,
+        text,
+        html,
+        headers: {
+          "List-Unsubscribe": `<${unsubscribeUrl}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+      }),
+      signal: controller.signal,
+    });
+    
+    clearTimeout(timeoutId);
+    
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      const error = data.message || response.statusText || `HTTP ${response.status}`;
+      return { sent: false, reason: "api_error", error, status: response.status };
+    }
+    
+    const data = await response.json();
+    return { sent: true, messageId: data.id };
+  } catch (err) {
+    clearTimeout(timeoutId);
+    const error = err?.message || String(err);
+    return { sent: false, reason: "fetch_error", error };
+  }
 }
 
 function safeEqual(a, b) {
@@ -87,6 +162,20 @@ export async function onRequest({ request, env, params }) {
     if (prev && prev.status === "subscribed") return json({ ok: true, already: true });
     await kv.put(key, JSON.stringify(rec));
     await ledger(kv, prev ? "resubscribe" : "subscribe", rec, { consentText: CONSENT_TEXT });
+    
+    // Send welcome email (fire and forget; failures don't break signup response)
+    const sendResult = await sendWelcomeEmail(env, rec);
+    if (sendResult.sent) {
+      rec.welcome_sent = true;
+      rec.welcomeSentAt = new Date().toISOString();
+      rec.welcomeMessageId = sendResult.messageId;
+      await kv.put(key, JSON.stringify(rec));
+      await ledger(kv, "welcome_sent", rec, { messageId: sendResult.messageId });
+    } else if (sendResult.reason !== "welcome_disabled" && sendResult.reason !== "api_key_not_set") {
+      rec.welcomeError = `${sendResult.reason}: ${sendResult.error || "unknown error"}`;
+      await kv.put(key, JSON.stringify(rec));
+    }
+    
     return json({ ok: true });
   }
 

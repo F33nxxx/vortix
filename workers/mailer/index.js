@@ -1,67 +1,89 @@
 // vor7ix-mailer: the mailing-list engine.
 //
 // Every 5 minutes (cron) it scans the MAILING KV namespace for subscribers who have opted in
-// but have not been sent the welcome letter yet, emails them through Cloudflare Email Service,
+// but have not been sent the welcome letter yet, emails them through Resend API,
 // and records the result on the subscriber and in the ledger.
 //
-//   scheduled()                      cron: send welcome letters to new subscribers
+//   scheduled()                      cron: send welcome letters to new subscribers (requires WELCOME_ENABLED=true)
 //   POST /run  (Bearer MAILER_KEY)   same thing on demand; returns a JSON report
 //
 // A subscriber record (written by functions/api/mailing/[[action]].js) gets these fields here:
-//   welcomeSentAt, welcomeMessageId   set once the letter is accepted for delivery
+//   welcome_sent, welcomeSentAt, welcomeMessageId   set once the letter is accepted for delivery
 //   welcomeAttempts, welcomeError     retry bookkeeping (gives up after MAX_ATTEMPTS real failures)
-const FROM = { email: "welcome@vor7ix.org", name: "VOR7IX" };
-const REPLY_TO = "jackdonovan@vor7ix.org";
+
+import { buildWelcomeEmail, getFromAddress, getReplyTo } from "./welcome-email.js";
+
 const ORIGIN = "https://vor7ix.org";
 const MAX_ATTEMPTS = 5;
-const SUBJECT = "Thank you for joining VOR7IX";
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const unsubUrl = (rec) => `${ORIGIN}/api/mailing/unsubscribe?e=${encodeURIComponent(rec.email)}&t=${rec.token}`;
 
-export function welcomeEmail(rec) {
-  const unsub = unsubUrl(rec);
-  const text = [
-    "Thank you for joining the VOR7IX mailing list.",
-    "",
-    "We're grateful for your patronage. You're now on the list for Gungnir Trade news and new offers.",
-    "",
-    "What to expect: occasional emails about Gungnir Trade, the beta, and offers. No spam, and never a request for",
-    "your keys, seed phrase, passwords or money. We will never DM or email you first asking for those.",
-    "",
-    "Start the free 30-day paper-trade demo any time: " + ORIGIN + "/demo.html",
-    "",
-    "Gungnir Trade is software, not a money printer. It has no proven edge, trading can lose money, and nothing",
-    "here is financial advice.",
-    "",
-    "You received this because you opted in at vor7ix.org. Unsubscribe any time: " + unsub,
-    "VOR7IX · vor7ix.org",
-  ].join("\n");
-  const html =
-    `<!doctype html><html><body style="margin:0;background:#0b0d10;font-family:Arial,Helvetica,sans-serif;color:#e7e9ec">` +
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">` +
-    `<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#121519;border:1px solid #242a32;border-radius:10px">` +
-    `<tr><td style="padding:28px 28px 8px;text-align:center"><div style="font:800 26px Georgia,serif;letter-spacing:.14em;color:#d6aa3e">VOR7IX</div>` +
-    `<div style="font-size:11px;letter-spacing:.4em;color:#8b94a1;margin-top:4px">GUNGNIR TRADE</div></td></tr>` +
-    `<tr><td style="padding:12px 28px 4px"><h1 style="margin:0 0 12px;font-size:20px;color:#fff">Thank you for joining us</h1>` +
-    `<p style="margin:0 0 12px;line-height:1.55">We're grateful for your patronage. You're now on the VOR7IX mailing list for Gungnir Trade news and new offers.</p>` +
-    `<p style="margin:0 0 12px;line-height:1.55"><strong>What to expect:</strong> occasional emails about Gungnir Trade, the beta and offers. No spam, and never a request for your keys, seed phrase, passwords or money. We will never DM or email you first asking for those.</p>` +
-    `<p style="margin:18px 0;text-align:center"><a href="${ORIGIN}/demo.html" style="display:inline-block;background:#d6aa3e;color:#1a1204;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:6px">Start the free 30-day demo</a></p>` +
-    `<p style="margin:0 0 14px;font-size:12px;line-height:1.5;color:#8b94a1">Gungnir Trade is software, not a money printer. It has no proven edge, trading can lose money, and nothing here is financial advice.</p></td></tr>` +
-    `<tr><td style="padding:14px 28px 24px;border-top:1px solid #242a32;font-size:12px;color:#8b94a1;text-align:center">You received this because you opted in at vor7ix.org.<br>` +
-    `<a href="${esc(unsub)}" style="color:#d6aa3e">Unsubscribe</a> &middot; VOR7IX &middot; vor7ix.org</td></tr>` +
-    `</table></td></tr></table></body></html>`;
-  return { text, html };
+async function put(kv, rec) {
+  await kv.put(`sub:${rec.email}`, JSON.stringify(rec));
 }
 
-async function put(kv, rec) { await kv.put(`sub:${rec.email}`, JSON.stringify(rec)); }
 async function ledger(kv, event, rec, extra = {}) {
   const at = new Date().toISOString();
   await kv.put(`ledger:${at}:${crypto.randomUUID().slice(0, 8)}`, JSON.stringify({ event, at, email: rec.email, source: "mailer", ...extra }));
 }
 
+async function sendWelcomeViaResend(env, rec) {
+  if (!env.RESEND_API_KEY) {
+    return { sent: false, reason: "api_key_not_set" };
+  }
+
+  const unsubscribeUrl = unsubUrl(rec);
+  const { subject, text, html } = buildWelcomeEmail(rec, unsubscribeUrl);
+  const fromAddress = getFromAddress(env);
+  const replyTo = getReplyTo(env);
+  
+  const idempotencyKey = `sub:${rec.email}:welcome`;
+  
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify({
+        from: fromAddress,
+        to: rec.email,
+        reply_to: replyTo,
+        subject,
+        text,
+        html,
+        headers: {
+          "List-Unsubscribe": `<${unsubscribeUrl}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+      }),
+    });
+    
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      const error = data.message || response.statusText || `HTTP ${response.status}`;
+      return { sent: false, reason: "api_error", error, status: response.status };
+    }
+    
+    const data = await response.json();
+    return { sent: true, messageId: data.id };
+  } catch (err) {
+    const error = err?.message || String(err);
+    return { sent: false, reason: "fetch_error", error };
+  }
+}
+
 export async function runOnce(env) {
   const report = { scanned: 0, sent: 0, skipped: 0, failed: 0, errors: [] };
+  
+  // Gate on WELCOME_ENABLED flag
+  if (env.WELCOME_ENABLED !== "true") {
+    report.skipped = 1;
+    return report;
+  }
+  
   let cursor;
   do {
     const page = await env.MAILING.list({ prefix: "sub:", cursor, limit: 1000 });
@@ -69,29 +91,43 @@ export async function runOnce(env) {
     for (const k of page.keys) {
       const rec = await env.MAILING.get(k.name, "json");
       report.scanned++;
-      if (!rec || rec.status !== "subscribed" || rec.welcomeSentAt || (rec.welcomeAttempts || 0) >= MAX_ATTEMPTS) { report.skipped++; continue; }
-      const { text, html } = welcomeEmail(rec);
+      
+      // Skip if not subscribed, already sent, or hit max attempts
+      if (!rec || rec.status !== "subscribed" || rec.welcome_sent || rec.welcomeSentAt || (rec.welcomeAttempts || 0) >= MAX_ATTEMPTS) {
+        report.skipped++;
+        continue;
+      }
+      
       try {
-        const res = await env.EMAIL.send({
-          to: rec.email, from: FROM, replyTo: REPLY_TO, subject: SUBJECT, text, html,
-          headers: { "List-Unsubscribe": `<${unsubUrl(rec)}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-        });
-        rec.welcomeSentAt = new Date().toISOString();
-        rec.welcomeMessageId = res?.messageId || null;
-        delete rec.welcomeError;
-        await put(env.MAILING, rec);
-        await ledger(env.MAILING, "welcome_sent", rec, { messageId: rec.welcomeMessageId });
-        report.sent++;
+        const result = await sendWelcomeViaResend(env, rec);
+        if (result.sent) {
+          rec.welcome_sent = true;
+          rec.welcomeSentAt = new Date().toISOString();
+          rec.welcomeMessageId = result.messageId;
+          delete rec.welcomeError;
+          await put(env.MAILING, rec);
+          await ledger(env.MAILING, "welcome_sent", rec, { messageId: rec.welcomeMessageId });
+          report.sent++;
+        } else {
+          // Transient errors like quota don't burn attempts
+          const transient = result.status === 429; // rate limited / quota
+          if (!transient) {
+            rec.welcomeAttempts = (rec.welcomeAttempts || 0) + 1;
+          }
+          rec.welcomeError = `${result.reason}: ${result.error || "unknown error"}`;
+          await put(env.MAILING, rec);
+          report.failed++;
+          report.errors.push({ email: rec.email, reason: result.reason });
+          
+          // Stop if quota hit; retries will work on next cron
+          if (transient) break;
+        }
       } catch (e) {
-        const code = e?.code || "E_UNKNOWN";
-        // Plan/setup problems are not the subscriber's fault: keep retrying on later runs without burning attempts.
-        const transient = ["E_RECIPIENT_PLAN_RESTRICTED", "E_EMAIL_SENDING_NOT_READY"].includes(code);
-        if (!transient) rec.welcomeAttempts = (rec.welcomeAttempts || 0) + 1;
-        rec.welcomeError = `${code}: ${String(e?.message || e).slice(0, 200)}`;
+        rec.welcomeAttempts = (rec.welcomeAttempts || 0) + 1;
+        rec.welcomeError = `exception: ${String(e?.message || e).slice(0, 200)}`;
         await put(env.MAILING, rec);
         report.failed++;
-        report.errors.push({ email: rec.email, code });
-        if (code === "E_EMAIL_SENDING_NOT_READY") break;
+        report.errors.push({ email: rec.email, reason: "exception" });
       }
     }
   } while (cursor);
