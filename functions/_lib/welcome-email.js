@@ -111,7 +111,7 @@ export function buildWelcomeEmail(rec, unsubscribeUrl) {
             <td style="padding: 14px 28px 24px; border-top: 1px solid #242a32; font-size: 12px; color: #8b94a1;">
               <p style="margin: 0 0 8px;"><strong>Risk disclosure:</strong> Gungnir Trade is research and paper-trading software. It has no proven edge after fees, trading can lose money, including all the money in your account, and nothing here is financial, investment, legal, or tax advice.</p>
               
-              <p style="margin: 8px 0;"><a href="${esc(unsubscribeUrl)}">Unsubscribe</a> &nbsp;|&nbsp; Contact: <a href="mailto:Jackdonovan@vor7ix.org">Jackdonavan@vor7ix.org</a></p>
+              <p style="margin: 8px 0;"><a href="${esc(unsubscribeUrl)}">Unsubscribe</a> &nbsp;|&nbsp; Contact: <a href="mailto:Jackdonovan@vor7ix.org">Jackdonovan@vor7ix.org</a></p>
               
               <p style="margin: 8px 0; color: #666;">[POSTAL ADDRESS - awaiting compliance info]</p>
               
