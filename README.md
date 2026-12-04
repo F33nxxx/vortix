@@ -10,6 +10,7 @@ automatic trade platform for jupiter and kalshi
 | `/` | VOR7IX home |
 | `/gungnir/` | Gungnir Trade: features, how it works, pricing, venues, FAQ |
 | `/joat/` | Redirects to `/gungnir/` (also in `_redirects`) |
+| `/mailing.html` | Opt-in mailing list (consent checkbox), posts to `/api/mailing`; see "Mailing list" below |
 | `/waitlist.html` | Waitlist discontinued; points visitors to the demo and Gungnir Trade |
 | `/app/login.html` | Member login, posts to `/api/app/login`, then goes to `/app/` |
 | `/contact.html`, `/terms.html`, `/privacy.html` | Contact and draft legal pages |
@@ -58,6 +59,18 @@ JACK OF ALL TRADES site; their source was never committed. They still run in dep
 and secrets. `functions/` forwards those paths to that deployment's permanent address
 (see `functions/_lib/backend.js`). **Don't delete deployment 6d817d22** in the Cloudflare
 dashboard until the back end is rewritten into `functions/`.
+
+### Mailing list (lives in this repo)
+
+`functions/api/mailing/[[action]].js` stores signups in the KV namespace **vor7ix-MAILING**
+(id `ffd00fdd1f764d73b7cea29213aaed09`, bound as `MAILING` on the production project). Keys: `sub:<email>`
+is the current record (status, unsubscribe token, consent wording, time, IP, country, browser) and
+`ledger:<time>:<id>` is one immutable event per subscribe / resubscribe / unsubscribe.
+
+- `POST /api/mailing` `{email, consent:true}` subscribes (consent is required; a hidden field catches bots).
+- `GET /api/mailing/unsubscribe?e=<email>&t=<token>` one-click unsubscribe. Put each subscriber's `unsubscribeUrl` in every email.
+- `GET /api/mailing/export` with `Authorization: Bearer <ADMIN_TOKEN>` returns the subscribed list for the emailing bot
+  (`?status=all|unsubscribed`, or `?ledger=1` for the event ledger). `ADMIN_TOKEN` is the existing Pages secret.
 
 Netlify (`vortixtechnology`) also builds a preview from this repo; it is not what serves vor7ix.org.
 
