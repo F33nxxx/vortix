@@ -72,6 +72,17 @@ is the current record (status, unsubscribe token, consent wording, time, IP, cou
 - `GET /api/mailing/export` with `Authorization: Bearer <ADMIN_TOKEN>` returns the subscribed list for the emailing bot
   (`?status=all|unsubscribed`, or `?ledger=1` for the event ledger). `ADMIN_TOKEN` is the existing Pages secret.
 
+#### Welcome-email engine
+
+`workers/mailer/` is a separate Worker, **vor7ix-mailer** (`https://vor7ix-mailer.tobybranh.workers.dev`). Cron every
+5 minutes: it scans `sub:` records, and for each `subscribed` one with no `welcomeSentAt` it sends the welcome letter
+from `welcome@vor7ix.org` through Cloudflare Email Service (`send_email` binding), then stamps `welcomeSentAt`,
+`welcomeMessageId` and adds a `welcome_sent` ledger event. Failures are recorded in `welcomeError`; real failures stop
+after 5 attempts, while plan/setup errors (`E_RECIPIENT_PLAN_RESTRICTED`, `E_EMAIL_SENDING_NOT_READY`) keep retrying.
+`POST /run` with `Authorization: Bearer <MAILER_KEY>` runs it now (key saved in `~/.vor7ix-mailer.key`, not in the repo).
+Deploy it with `cd workers/mailer && npx wrangler@3 deploy` (not part of the Pages upload).
+**Cloudflare's free Workers plan can only email verified destination addresses; Workers Paid is needed to email the public.**
+
 Netlify (`vortixtechnology`) also builds a preview from this repo; it is not what serves vor7ix.org.
 
 The pricing buttons still use **Stripe test-mode** checkout links (`buy.stripe.com/test_...`), as the

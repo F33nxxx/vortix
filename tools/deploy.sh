@@ -16,7 +16,7 @@ python3 "$ROOT/tools/build.py" >/dev/null
 OUT="$(mktemp -d)"; trap 'rm -rf "$OUT"' EXIT
 mkdir -p "$OUT/public"
 (cd "$ROOT" && git ls-files -z) | (cd "$ROOT" && xargs -0 cp --parents -t "$OUT/public")
-rm -rf "$OUT/public/site-src" "$OUT/public/tools" "$OUT/public/functions" \
+rm -rf "$OUT/public/site-src" "$OUT/public/tools" "$OUT/public/functions" "$OUT/public/workers" \
        "$OUT/public/README.md" "$OUT/public/TEMPLATES.md" "$OUT/public/.gitignore"
 cp -r "$ROOT/functions" "$OUT/functions"
 cd "$OUT"

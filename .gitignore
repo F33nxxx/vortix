@@ -14,4 +14,4 @@ Thumbs.db
 
 # Miscellaneous files
 *.log
-*.tmp
+*.tmp.wrangler/

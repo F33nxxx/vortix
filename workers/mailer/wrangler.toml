@@ -1,0 +1,14 @@
+name = "vor7ix-mailer"
+main = "index.js"
+compatibility_date = "2026-05-01"
+account_id = "ff49b7f5cd137ef4b11acc3ae121dc68"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "MAILING"
+id = "ffd00fdd1f764d73b7cea29213aaed09"
+
+[[send_email]]
+name = "EMAIL"
