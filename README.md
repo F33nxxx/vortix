@@ -10,7 +10,7 @@ automatic trade platform for jupiter and kalshi
 | `/` | VOR7IX home |
 | `/gungnir/` | Gungnir Trade: features, how it works, pricing, venues, FAQ |
 | `/joat/` | Redirects to `/gungnir/` (also in `_redirects`) |
-| `/waitlist.html` | Waitlist form, posts to `/api/waitlist` |
+| `/waitlist.html` | Waitlist discontinued; points visitors to the demo and Gungnir Trade |
 | `/app/login.html` | Member login, posts to `/api/app/login`, then goes to `/app/` |
 | `/contact.html`, `/terms.html`, `/privacy.html` | Contact and draft legal pages |
 
