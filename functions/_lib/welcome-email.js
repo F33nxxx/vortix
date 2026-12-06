@@ -3,7 +3,7 @@
 // and the cron Worker (workers/mailer/index.js)
 
 const ORIGIN = "https://vor7ix.org";
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "\u0026quot;" }[c]));
 
 export function buildWelcomeEmail(rec, unsubscribeUrl) {
   // Approved subject and body from the welcome_email_vor7ix_draft_20261204.md
@@ -39,7 +39,7 @@ export function buildWelcomeEmail(rec, unsubscribeUrl) {
     "Risk disclosure: Gungnir Trade is research and paper-trading software. It has no proven edge after fees, trading can lose money, including all the money in your account, and nothing here is financial, investment, legal, or tax advice.",
     "",
     `Unsubscribe: ${unsubscribeUrl}`,
-    "Contact: Jackdonovan@vor7ix.org",
+    "Contact: f33nxxx@gmail.com",
     "[POSTAL ADDRESS - awaiting compliance info]",
     "Terms: https://vor7ix.org/terms.html | Privacy: https://vor7ix.org/privacy.html",
   ].join("\n");
@@ -111,7 +111,7 @@ export function buildWelcomeEmail(rec, unsubscribeUrl) {
             <td style="padding: 14px 28px 24px; border-top: 1px solid #242a32; font-size: 12px; color: #8b94a1;">
               <p style="margin: 0 0 8px;"><strong>Risk disclosure:</strong> Gungnir Trade is research and paper-trading software. It has no proven edge after fees, trading can lose money, including all the money in your account, and nothing here is financial, investment, legal, or tax advice.</p>
               
-              <p style="margin: 8px 0;"><a href="${esc(unsubscribeUrl)}">Unsubscribe</a> &nbsp;|&nbsp; Contact: <a href="mailto:Jackdonovan@vor7ix.org">Jackdonovan@vor7ix.org</a></p>
+              <p style="margin: 8px 0;"><a href="${esc(unsubscribeUrl)}">Unsubscribe</a> &nbsp;|&nbsp; Contact: <a href="mailto:f33nxxx@gmail.com">f33nxxx@gmail.com</a></p>
               
               <p style="margin: 8px 0; color: #666;">[POSTAL ADDRESS - awaiting compliance info]</p>
               
@@ -135,7 +135,7 @@ export function getFromAddress(env) {
 }
 
 export function getReplyTo(env) {
-  // Allow configuration via env, default to jackdonovan@vor7ix.org
-  const replyTo = env.WELCOME_REPLY_TO || "jackdonovan@vor7ix.org";
+  // Allow configuration via env, default to f33nxxx@gmail.com
+  const replyTo = env.WELCOME_REPLY_TO || "f33nxxx@gmail.com";
   return replyTo;
 }

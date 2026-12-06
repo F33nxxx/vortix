@@ -15,7 +15,7 @@
 // Records welcome_sent: true, welcomeSentAt, welcomeMessageId on success.
 // On failure, records welcomeError but still returns {ok: true} so the form doesn't break.
 
-import { buildWelcomeEmail, getFromAddress, getReplyTo } from "../_lib/welcome-email.js";
+import { buildWelcomeEmail, getFromAddress, getReplyTo } from "../../_lib/welcome-email.js";
 
 export const CONSENT_TEXT =
   "I agree to receive emails from VOR7IX about Gungnir Trade, new offers and product news. I can unsubscribe at any time.";
