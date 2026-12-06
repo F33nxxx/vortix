@@ -3,7 +3,7 @@
 // and the cron Worker (workers/mailer/index.js)
 
 const ORIGIN = "https://vor7ix.org";
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': """ }[c]));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "\u0026quot;" }[c]));
 
 export function buildWelcomeEmail(rec, unsubscribeUrl) {
   // Approved subject and body from the welcome_email_vor7ix_draft_20261204.md
