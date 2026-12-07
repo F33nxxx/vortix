@@ -46,6 +46,8 @@
 <span class="oi-trail"></span>
 <img class="oi-fly" src="/assets/odin-fly.webp" alt="" width="720" height="715" decoding="async">
 <img class="oi-lunge" src="/assets/odin-lunge.webp" alt="" width="720" height="545" decoding="async">
+<span class="oi-spear-mark oi-spear-mark-fly" aria-hidden="true"></span>
+<span class="oi-spear-mark oi-spear-mark-lunge" aria-hidden="true"></span>
 </div>
 
 <div class="oi-flashscreen"></div>
@@ -56,4 +58,27 @@
 <div class="cta"><a class="btn" href="#top">Enter</a><a class="btn ghost" href="/demo.html">Free 30day Demo</a></div>
 <a class="intro-down" href="#top" aria-label="Scroll to learn more">&#8964;</a>
 </div>
+<a class="oi-spear-hotspot" href="/game.html" aria-label="Gungnir's Maze">Gungnir's Maze</a>
+<script>
+(function () {
+  var odin = document.querySelector(".oi-odin");
+  var fly = document.querySelector(".oi-fly");
+  var flyMark = document.querySelector(".oi-spear-mark-fly");
+  var lungeMark = document.querySelector(".oi-spear-mark-lunge");
+  var link = document.querySelector(".oi-spear-hotspot");
+  if (!odin || !fly || !flyMark || !lungeMark || !link) return;
+  function place() {
+    var box = odin.getBoundingClientRect();
+    var useFly = parseFloat(getComputedStyle(fly).opacity) >= 0.5;
+    var tip = (useFly ? flyMark : lungeMark).getBoundingClientRect();
+    var size = Math.max(56, Math.min(box.width, box.height) * 0.42);
+    link.style.width = size + "px";
+    link.style.height = size + "px";
+    link.style.left = (tip.left + tip.width / 2 - size / 2) + "px";
+    link.style.top = (tip.top + tip.height / 2 - size / 2) + "px";
+  }
+  function tick() { place(); requestAnimationFrame(tick); }
+  tick();
+})();
+</script>
 </section>

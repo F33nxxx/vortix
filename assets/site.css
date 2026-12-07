@@ -268,16 +268,21 @@ footer.site .copy { color: var(--faint); margin: 16px 0 0; }
 .oi-odin { position: absolute; width: var(--ow); height: calc(var(--ow) * .757); transform-origin: 100% 44.8%;
   left: calc(var(--tx) - var(--ow)); top: calc(var(--ty) - var(--ow) * .339);
   transform: translate3d(0, 0, 0) rotate(28deg);
-  animation: oi-odin 10s linear infinite; will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.oi-odin img { position: absolute; left: 0; width: 100%; height: auto; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .55)); }
+  animation: oi-odin 10s linear infinite; will-change: transform; }
+.oi-odin img { position: absolute; left: 0; width: 100%; height: auto; pointer-events: none; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .55)); }
 .oi-fly { top: calc(var(--ow) * -.159); opacity: 0; animation: oi-pose-fly 10s ease-in-out infinite; will-change: opacity; }
 .oi-lunge { top: 0; animation: oi-pose-lunge 10s ease-in-out infinite; will-change: opacity; }
-.oi-spear-hotspot { position: absolute; width: 80px; height: 100px; right: 36%; top: 20%; cursor: crosshair; display: block; border-radius: 50%;
-  animation: oi-odin 10s linear infinite; will-change: transform; opacity: 0; transition: opacity .3s;
-  transform-origin: 100% 44.8%; transform: translate3d(0, 0, 0) rotate(28deg);
-  z-index: 5; }
-.oi-spear-hotspot:hover { opacity: .15; background: rgba(246, 220, 138, .3); border-radius: 8px; }
-.oi-spear-hotspot:active { opacity: .4; }
+/* Spear-tip markers ride inside the animated box (including the mobile path and the scaleX flip). */
+.oi-spear-mark { position: absolute; width: 1px; height: 1px; right: 0; pointer-events: none; }
+.oi-spear-mark-lunge { top: 44.8%; }
+.oi-spear-mark-fly { top: 2.6%; }
+/* Fixed hit target, placed by script on the visible spear head. Not opacity:0, so mobile taps land. */
+.oi-spear-hotspot { position: fixed; z-index: 40; display: block; width: 64px; height: 64px; margin: 0;
+  color: transparent; font-size: 0; line-height: 0; overflow: hidden; text-indent: -999px;
+  cursor: crosshair; background: transparent; pointer-events: auto; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; }
+.oi-spear-hotspot:hover, .oi-spear-hotspot:focus-visible { background: rgba(246, 220, 138, .2); outline: none; border-radius: 8px; }
+.oi-spear-hotspot:active { background: rgba(246, 220, 138, .35); }
 .oi-trail { position: absolute; right: 55%; top: 20%; width: 110%; height: 50%; opacity: 0; border-radius: 50%;
   background: repeating-linear-gradient(180deg, transparent 0 10px, rgba(246, 220, 138, .55) 10px 12px, transparent 12px 22px);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000); mask-image: linear-gradient(90deg, transparent, #000);
