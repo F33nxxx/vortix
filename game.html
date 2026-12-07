@@ -115,6 +115,20 @@ class Maze {
         stack.pop();
       }
     }
+    
+    // Ensure exit (bottom-right) is passable by carving a path if needed
+    const exit = { x: this.size - 1, y: this.size - 1 };
+    if (grid[exit.y][exit.x] === 1) {
+      // Start from a known passable cell and carve toward exit
+      let x = exit.x, y = exit.y;
+      while (grid[y][x] === 1) {
+        grid[y][x] = 0;
+        if (x > 0) x--;
+        else if (y > 0) y--;
+        else break;
+      }
+    }
+    
     return grid;
   }
 
