@@ -4,29 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gungnir's Maze | VOR7IX</title>
-<meta name="description" content="Gungnir's Maze: a hidden 16-bit maze game hidden in the VOR7IX umbrella site. Navigate 10 procedurally generated levels.">
+<meta name="description" content="Gungnir's Maze: a hidden 16-bit maze. Nine maze levels, then the eggplant king on level 10.">
 <meta name="theme-color" content="#0b0d10">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: 100%; height: 100%; background: #0b0d10; color: #e7e9ec; font-family: "Space Mono", monospace; }
 body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 16px; }
-#gameContainer { position: relative; background: #121519; border: 2px solid #d6aa3e; border-radius: 10px; box-shadow: 0 0 24px rgba(214, 170, 62, 0.2); }
-canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+#gameContainer { position: relative; max-width: 100%; background: #121519; border: 2px solid #d6aa3e; border-radius: 10px; box-shadow: 0 0 24px rgba(214, 170, 62, 0.2); }
+canvas { display: block; max-width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
 #hud { position: absolute; top: 8px; left: 8px; font-size: 12px; line-height: 1.6; color: #d6aa3e; z-index: 10; background: rgba(11, 13, 16, 0.8); padding: 8px; border-radius: 4px; }
-#hudLevel { margin-bottom: 4px; }
-#hudCharacter { margin-bottom: 4px; }
-#hudTimer { margin-bottom: 4px; color: #2fbf8a; min-width: 60px; }
+#hudLevel, #hudCharacter { margin-bottom: 4px; }
+#hudTimer { margin-bottom: 4px; color: #2fbf8a; min-height: 0; }
+#hudBoss { display: none; gap: 3px; margin-top: 2px; }
+#hudBoss i { width: 12px; height: 12px; display: block; background: #2a1618; box-shadow: inset 0 0 0 1px #6a3030; }
+#hudBoss i.on { background: #e0484f; }
 #startScreen, #gameOverScreen, #victoryScreen { position: absolute; inset: 0; background: rgba(11, 13, 16, 0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; z-index: 20; }
 .screen-title { font-size: 32px; color: #f6dc8a; text-align: center; text-transform: uppercase; letter-spacing: 2px; }
-.screen-text { font-size: 14px; color: #9aa3af; max-width: 320px; text-align: center; }
+.screen-text { font-size: 14px; color: #9aa3af; max-width: 360px; text-align: center; }
 .screen-btn { padding: 12px 24px; background: linear-gradient(180deg, #f0cf72, #d6aa3e 55%, #b58a26); color: #1a1204; border: 1px solid #8a6516; border-radius: 8px; font-family: "Space Mono", monospace; font-weight: 700; cursor: pointer; font-size: 14px; }
 .screen-btn:hover { filter: brightness(1.1); }
-.controls { font-size: 11px; color: #9aa3af; text-align: center; }
-#touchControls { display: none; position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 15; }
-.touch-btn { width: 50px; height: 50px; border-radius: 50%; background: rgba(214, 170, 62, 0.3); border: 2px solid #d6aa3e; color: #d6aa3e; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.controls { font-size: 11px; color: #9aa3af; text-align: center; max-width: 360px; }
+#touchControls { display: none; position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); gap: 8px; z-index: 15; }
+.touch-btn { width: 52px; height: 52px; border-radius: 50%; background: rgba(214, 170, 62, 0.3); border: 2px solid #d6aa3e; color: #d6aa3e; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
 .touch-btn:active { background: rgba(214, 170, 62, 0.6); }
 #info { font-size: 12px; text-align: center; color: #9aa3af; }
+@media (pointer: coarse) { #touchControls { display: flex; } }
 </style>
 </head>
 <body>
@@ -36,90 +39,83 @@ canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edge
     <div id="hudLevel">LEVEL 1</div>
     <div id="hudCharacter">Crazy Bot</div>
     <div id="hudTimer"></div>
+    <div id="hudBoss" aria-label="Boss health"></div>
   </div>
   <div id="startScreen">
     <div class="screen-title">Gungnir's Maze</div>
-    <div class="screen-text">Navigate 10 procedurally generated maze levels. Each level you get 3 lives with different character abilities. How far can you go?</div>
+    <div class="screen-text">Nine maze levels, three lives each. Level 10 is the eggplant king: one robot, rocket pads, ten hits.</div>
     <button class="screen-btn" onclick="game.startGame()">Start Game</button>
-    <div class="controls">Arrow keys or WASD to move • R to restart</div>
+    <div class="controls">Arrow keys or WASD. R restarts. Boss test: <b>?level=boss</b></div>
   </div>
   <div id="gameOverScreen" style="display: none;">
     <div class="screen-title">Game Over</div>
-    <div id="gameOverText"></div>
+    <div id="gameOverText" class="screen-text"></div>
     <button class="screen-btn" onclick="game.showStartScreen()">Back to Menu</button>
   </div>
   <div id="victoryScreen" style="display: none;">
     <div class="screen-title">Victory!</div>
-    <div id="victoryText"></div>
+    <div id="victoryText" class="screen-text"></div>
     <button class="screen-btn" onclick="game.startGame()">Play Again</button>
     <button class="screen-btn" onclick="game.showStartScreen()">Back to Menu</button>
   </div>
   <div id="touchControls">
-    <button class="touch-btn" onclick="game.inputQueue.push('up')">↑</button>
-    <button class="touch-btn" onclick="game.inputQueue.push('down')">↓</button>
-    <button class="touch-btn" onclick="game.inputQueue.push('left')">←</button>
-    <button class="touch-btn" onclick="game.inputQueue.push('right')">→</button>
+    <button class="touch-btn" type="button" data-k="arrowup" aria-label="Up">↑</button>
+    <button class="touch-btn" type="button" data-k="arrowdown" aria-label="Down">↓</button>
+    <button class="touch-btn" type="button" data-k="arrowleft" aria-label="Left">←</button>
+    <button class="touch-btn" type="button" data-k="arrowright" aria-label="Right">→</button>
   </div>
 </div>
 <div id="info">
   <p><a href="/" style="color: #d6aa3e;">← Back to VOR7IX</a></p>
-  <p style="margin-top: 8px; font-size: 10px;">Hidden game found via clicking the spear! 🗡️</p>
+  <p style="margin-top: 8px; font-size: 10px;">Hidden game. Boss shortcut: /game.html?level=boss</p>
 </div>
 
 <script>
-// Game constants
-const GRID_SIZES = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
-const CELL_SIZE = 30;
-const ENEMY_BASE_SPEED = 0.5;
-const ENEMY_PROJECTILE_SPEED = 2;
+/* Levels 1–9: maze, 3 lives (Crazy Bot, Twin Bots, Saddle).
+   Level 10: eggplant-king boss, one robot, 10 rocket hits.
+   Twin Bots: left/right input is mirrored (dx flipped, dy shared). Either bot
+   on the exit wins the level; a hit on either bot spends the life.
+   Saddle: 10s from spawn, plus 0.75s for each grid cell past 8 so bigger
+   mazes stay beatable. */
+const GRID_SIZES = [6, 7, 8, 9, 10, 11, 12, 13, 14];
+const CELL = 30;
+const GREY = "#b7bcc4";
+const GREY_D = "#6b7280";
+const RED = "#d64545";
+const RED_D = "#8e2424";
 
-// Maze generation using recursive backtracker
 class Maze {
   constructor(size, seed) {
     this.size = size;
     this.seed = seed;
     this.grid = this.generate();
   }
-
   rng(a = 0, b = 1) {
     this.seed = (this.seed * 9301 + 49297) % 233280;
     return a + (this.seed / 233280) * (b - a);
   }
-
   generate() {
-    const grid = Array(this.size).fill(null).map(() => Array(this.size).fill(1));
-    const stack = [];
-    const start = { x: 0, y: 0 };
-    grid[start.y][start.x] = 0;
-    stack.push(start);
-
-    while (stack.length > 0) {
-      const current = stack[stack.length - 1];
+    const grid = Array.from({ length: this.size }, () => Array(this.size).fill(1));
+    const stack = [{ x: 0, y: 0 }];
+    grid[0][0] = 0;
+    const dirs = [[0, -2], [2, 0], [0, 2], [-2, 0]];
+    while (stack.length) {
+      const cur = stack[stack.length - 1];
       const neighbors = [];
-      const dirs = [[0, -2], [2, 0], [0, 2], [-2, 0]];
-      
       for (const [dx, dy] of dirs) {
-        const nx = current.x + dx, ny = current.y + dy;
-        if (nx >= 0 && nx < this.size && ny >= 0 && ny < this.size && grid[ny][nx] === 1) {
+        const nx = cur.x + dx, ny = cur.y + dy;
+        if (nx >= 0 && ny >= 0 && nx < this.size && ny < this.size && grid[ny][nx] === 1) {
           neighbors.push({ x: nx, y: ny, dx, dy });
         }
       }
-
-      if (neighbors.length > 0) {
-        const idx = Math.floor(this.rng() * neighbors.length);
-        const next = neighbors[idx];
-        grid[current.y + next.dy / 2][current.x + next.dx / 2] = 0;
-        grid[next.y][next.x] = 0;
-        stack.push(next);
-      } else {
-        stack.pop();
-      }
+      if (!neighbors.length) { stack.pop(); continue; }
+      const next = neighbors[Math.floor(this.rng() * neighbors.length)];
+      grid[cur.y + next.dy / 2][cur.x + next.dx / 2] = 0;
+      grid[next.y][next.x] = 0;
+      stack.push(next);
     }
-    
-    // Ensure exit (bottom-right) is passable by carving a path if needed
     const exit = { x: this.size - 1, y: this.size - 1 };
     if (grid[exit.y][exit.x] === 1) {
-      // Start from a known passable cell and carve toward exit
       let x = exit.x, y = exit.y;
       while (grid[y][x] === 1) {
         grid[y][x] = 0;
@@ -128,364 +124,703 @@ class Maze {
         else break;
       }
     }
-    
     return grid;
   }
-
-  isWall(x, y) {
-    if (x < 0 || y < 0 || x >= this.size || y >= this.size) return true;
-    return this.grid[y][x] === 1;
-  }
-
   canMoveTo(x, y) {
-    return !this.isWall(x, y);
+    if (x < 0 || y < 0 || x >= this.size || y >= this.size) return false;
+    return this.grid[y][x] === 0;
   }
 }
 
-// Game state
+function arena() {
+  const size = 13;
+  const grid = Array.from({ length: size }, () => Array(size).fill(0));
+  for (let i = 0; i < size; i++) {
+    grid[0][i] = grid[size - 1][i] = grid[i][0] = grid[i][size - 1] = 1;
+  }
+  [[4, 4], [8, 4], [4, 8], [8, 8], [6, 3], [6, 9]].forEach(([x, y]) => { grid[y][x] = 1; });
+  return { size, grid, canMoveTo(x, y) {
+    if (x < 0 || y < 0 || x >= size || y >= size) return false;
+    return grid[y][x] === 0;
+  } };
+}
+
 const game = {
-  canvas: document.getElementById('gameCanvas'),
+  canvas: document.getElementById("gameCanvas"),
   ctx: null,
-  level: 0,
+  level: 1,
   life: 0,
-  lives: ['crazybot', 'twinbots', 'saddle'],
-  character: 'crazybot',
-  score: 0,
+  character: "crazybot",
   maze: null,
-  player: { x: 0, y: 0, vx: 0, vy: 0 },
+  player: { x: 0, y: 0 },
   player2: null,
-  timeLimit: 10000,
-  timeRemaining: 10000,
-  levelStartTime: 0,
   enemies: [],
   projectiles: [],
-  inputQueue: [],
-  keysPressed: {},
+  launchers: [],
+  launcherQueue: [],
+  boss: null,
+  keys: {},
+  nextStep: 0,
+  slowUntil: 0,
+  timeRemaining: 0,
   gameRunning: false,
-  inputQueue: [],
+  raf: 0,
+  lastT: 0,
+  testBoss: false,
 
   init() {
-    this.ctx = this.canvas.getContext('2d');
+    this.ctx = this.canvas.getContext("2d");
     this.setupControls();
-    this.showStartScreen();
+    const q = new URLSearchParams(location.search).get("level");
+    this.testBoss = q === "boss";
+    if (this.testBoss) this.startLevel(10);
+    else this.showStartScreen();
   },
 
   setupControls() {
-    document.addEventListener('keydown', (e) => {
-      const key = e.key.toLowerCase();
-      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(key)) {
+    addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) {
         e.preventDefault();
-        this.keysPressed[key] = true;
+        this.keys[k] = true;
       }
-      if (key === 'r') this.startGame();
+      if (k === "r") this.startGame();
     });
-    document.addEventListener('keyup', (e) => {
-      const key = e.key.toLowerCase();
-      this.keysPressed[key] = false;
+    addEventListener("keyup", (e) => { this.keys[e.key.toLowerCase()] = false; });
+    document.querySelectorAll(".touch-btn").forEach((btn) => {
+      const k = btn.dataset.k;
+      const down = (e) => { e.preventDefault(); this.keys[k] = true; };
+      const up = () => { this.keys[k] = false; };
+      btn.addEventListener("pointerdown", down);
+      btn.addEventListener("pointerup", up);
+      btn.addEventListener("pointerleave", up);
+      btn.addEventListener("pointercancel", up);
     });
   },
 
   startGame() {
-    this.level = 0;
-    this.life = 0;
-    this.score = 0;
-    this.nextLevel();
+    this.startLevel(this.testBoss ? 10 : 1);
   },
 
-  nextLevel() {
-    if (this.level >= 10) {
-      this.showVictoryScreen();
-      return;
-    }
+  startLevel(n) {
+    this.hideScreens();
+    this.level = n;
     this.life = 0;
-    this.nextLife();
-  },
-
-  nextLife() {
-    if (this.life >= 3) {
-      this.showGameOver(`Made it to level ${this.level + 1}`);
-      return;
-    }
-
-    this.character = this.lives[this.life];
-    const gridSize = GRID_SIZES[this.level];
-    this.maze = new Maze(gridSize, Date.now() + this.level + this.life);
-    this.level++;
-    this.life++;
-
-    this.player = { x: 0, y: 0, vx: 0, vy: 0 };
-    this.player2 = this.character === 'twinbots' ? { x: gridSize - 1, y: 0 } : null;
-    this.enemies = this.generateEnemies(gridSize);
+    this.boss = null;
+    this.launchers = [];
+    this.launcherQueue = [];
     this.projectiles = [];
-    this.timeLimit = this.character === 'saddle' ? 10000 : 999999;
-    this.timeRemaining = this.timeLimit;
-    this.levelStartTime = Date.now();
-    this.gameRunning = true;
-    this.updateHUD();
-    this.gameLoop();
+    this.player2 = null;
+    this.slowUntil = 0;
+    if (n >= 10) this.beginBoss();
+    else this.beginLife();
   },
 
-  generateEnemies(gridSize) {
-    const count = Math.min(2 + this.level, 8);
-    const enemies = [];
+  beginLife() {
+    if (this.life >= 3) {
+      this.showGameOver("Made it to level " + this.level + ".");
+      return;
+    }
+    const names = ["crazybot", "twinbots", "saddle"];
+    this.character = names[this.life];
+    const gridSize = GRID_SIZES[this.level - 1];
+    this.maze = new Maze(gridSize, (Date.now() + this.level * 17 + this.life) % 233280);
+    this.player = { x: 0, y: 0 };
+    this.player2 = this.character === "twinbots" ? this.cornerBot() : null;
+    this.enemies = this.spawnChads(gridSize);
+    this.projectiles = [];
+    const extra = Math.max(0, gridSize - 8) * 750;
+    this.timeRemaining = this.character === "saddle" ? 10000 + extra : 0;
+    this.nextStep = 0;
+    this.kick();
+  },
+
+  cornerBot() {
+    const s = this.maze.size;
+    const spots = [[s - 1, 0], [0, s - 1], [s - 1, 1], [1, 0]];
+    for (const [x, y] of spots) if (this.maze.canMoveTo(x, y)) return { x, y };
+    return { x: 0, y: 0 };
+  },
+
+  spawnChads(gridSize) {
+    const pools = {
+      1: ["spearman"],
+      2: ["spearman", "spearman", "archer"],
+      3: ["spearman", "archer"],
+      4: ["spearman", "archer", "berserker"],
+      5: ["spearman", "archer", "berserker"],
+      6: ["archer", "berserker", "spearman"],
+      7: ["berserker", "archer", "spearman"],
+      8: ["berserker", "archer", "berserker"],
+      9: ["berserker", "archer", "berserker", "archer"]
+    };
+    const pool = pools[this.level] || pools[1];
+    const count = Math.min(2 + Math.floor((this.level - 1) / 2), 7);
+    const list = [];
     for (let i = 0; i < count; i++) {
-      let x, y;
-      do {
-        x = Math.floor(Math.random() * gridSize);
-        y = Math.floor(Math.random() * gridSize);
-      } while ((x === 0 && y === 0) || !this.maze.canMoveTo(x, y));
-      enemies.push({
-        x, y,
-        vx: 0, vy: 0,
-        dir: [0, -1],
-        speed: ENEMY_BASE_SPEED + (this.level - 1) * 0.08,
-        shootTimer: Math.random() * 60,
+      const spot = this.randomOpen([this.player, this.player2].filter(Boolean), 3);
+      if (!spot) break;
+      const cls = pool[i % pool.length];
+      const base = cls === "berserker" ? 2.15 : cls === "archer" ? 1.35 : 1.55;
+      list.push({
+        x: spot.x, y: spot.y, cls,
+        speed: base + (this.level - 1) * 0.08,
+        faceX: 1, faceY: 0,
+        nextAtk: performance.now() + 400 + i * 180,
+        thrustUntil: 0,
+        wanderX: 0, wanderY: 0, wanderUntil: 0
       });
     }
-    return enemies;
+    return list;
   },
 
-  updateHUD() {
-    document.getElementById('hudLevel').textContent = `LEVEL ${this.level} / 10`;
-    const charNames = { crazybot: 'Crazy Bot', twinbots: 'Twin Bots', saddle: 'Saddle' };
-    document.getElementById('hudCharacter').textContent = charNames[this.character];
-    if (this.character === 'saddle') {
-      document.getElementById('hudTimer').textContent = `${Math.max(0, Math.ceil(this.timeRemaining / 1000))}s`;
-    } else {
-      document.getElementById('hudTimer').textContent = '';
+  beginBoss() {
+    this.level = 10;
+    this.character = "pilot";
+    this.maze = arena();
+    this.player = { x: 1, y: this.maze.size - 2 };
+    this.player2 = null;
+    this.enemies = [];
+    this.projectiles = [];
+    this.boss = { x: 6, y: 6, hp: 10, state: "ground", nextHop: performance.now() + 700, flash: 0, nextShot: performance.now() + 900, hop: null };
+    this.launchers = [];
+    this.launcherQueue = [];
+    this.timeRemaining = 0;
+    for (let i = 0; i < 3; i++) this.spawnLauncher();
+    this.kick();
+  },
+
+  randomOpen(avoid, minDist) {
+    for (let n = 0; n < 80; n++) {
+      const x = 1 + Math.floor(Math.random() * (this.maze.size - 2));
+      const y = 1 + Math.floor(Math.random() * (this.maze.size - 2));
+      if (!this.maze.canMoveTo(x, y)) continue;
+      if (avoid.some((a) => Math.hypot(a.x - x, a.y - y) < minDist)) continue;
+      return { x, y };
     }
+    return null;
   },
 
-  handleInput() {
+  spawnLauncher() {
+    const avoid = [{ x: this.player.x, y: this.player.y }];
+    if (this.boss) avoid.push(this.boss);
+    this.launchers.forEach((L) => avoid.push(L));
+    const spot = this.randomOpen(avoid, 2);
+    if (spot) this.launchers.push({ x: spot.x, y: spot.y });
+  },
+
+  kick() {
+    this.gameRunning = true;
+    this.lastT = performance.now();
+    this.updateHUD();
+    if (this.raf) return;
+    const loop = (t) => {
+      this.raf = requestAnimationFrame(loop);
+      if (!this.gameRunning) { cancelAnimationFrame(this.raf); this.raf = 0; return; }
+      const dt = Math.min(0.05, (t - this.lastT) / 1000);
+      this.lastT = t;
+      this.step(t, dt);
+      this.draw(t);
+    };
+    this.raf = requestAnimationFrame(loop);
+  },
+
+  step(now, dt) {
+    this.handleInput(now);
+    if (this.boss) this.stepBoss(now, dt);
+    else this.stepChads(now, dt);
+    this.stepShots(now, dt);
+    if (this.character === "saddle") {
+      this.timeRemaining -= dt * 1000;
+      this.updateHUD();
+      if (this.timeRemaining <= 0) { this.loseLife(); return; }
+    }
+    if (!this.boss) this.checkExit();
+  },
+
+  dirInput() {
     let dx = 0, dy = 0;
-    if (this.keysPressed['arrowup'] || this.keysPressed['w']) dy = -1;
-    if (this.keysPressed['arrowdown'] || this.keysPressed['s']) dy = 1;
-    if (this.keysPressed['arrowleft'] || this.keysPressed['a']) dx = -1;
-    if (this.keysPressed['arrowright'] || this.keysPressed['d']) dx = 1;
+    if (this.keys.arrowup || this.keys.w) dy = -1;
+    if (this.keys.arrowdown || this.keys.s) dy = 1;
+    if (this.keys.arrowleft || this.keys.a) dx = -1;
+    if (this.keys.arrowright || this.keys.d) dx = 1;
+    if (dx && dy) dy = 0;
+    if (this.character === "crazybot") { dx = -dx; dy = -dy; }
+    return { dx, dy };
+  },
 
-    if (this.character === 'crazybot') {
-      dx = -dx; dy = -dy;
-    }
+  handleInput(now) {
+    if (now < this.nextStep) return;
+    const { dx, dy } = this.dirInput();
+    if (!dx && !dy) return;
+    this.tryStep(this.player, dx, dy);
+    if (this.player2) this.tryStep(this.player2, -dx, dy);
+    const gap = now < this.slowUntil ? 260 : 130;
+    this.nextStep = now + gap;
+    if (this.boss) this.grabLaunchers(now);
+  },
 
-    if (dx !== 0 || dy !== 0) {
-      this.movePlayer(dx, dy);
-      if (this.character === 'twinbots') {
-        this.movePlayer2(-dx, dy);
+  tryStep(who, dx, dy) {
+    const nx = who.x + dx, ny = who.y + dy;
+    if (this.maze.canMoveTo(nx, ny)) { who.x = nx; who.y = ny; }
+  },
+
+  grabLaunchers(now) {
+    for (let i = this.launchers.length - 1; i >= 0; i--) {
+      const L = this.launchers[i];
+      if (this.player.x === L.x && this.player.y === L.y) {
+        this.fireRocket(L);
+        this.launchers.splice(i, 1);
+        this.launcherQueue.push(now + 1100);
       }
     }
   },
 
-  movePlayer(dx, dy) {
-    const nx = this.player.x + dx;
-    const ny = this.player.y + dy;
-    if (this.maze.canMoveTo(nx, ny)) {
-      this.player.x = nx;
-      this.player.y = ny;
-    }
+  fireRocket(L) {
+    const dx = this.boss.x - L.x, dy = this.boss.y - L.y;
+    const d = Math.hypot(dx, dy) || 1;
+    this.projectiles.push({ x: L.x, y: L.y, vx: (dx / d) * 6.2, vy: (dy / d) * 6.2, kind: "rocket" });
   },
 
-  movePlayer2(dx, dy) {
-    const nx = this.player2.x + dx;
-    const ny = this.player2.y + dy;
-    if (this.maze.canMoveTo(nx, ny)) {
-      this.player2.x = nx;
-      this.player2.y = ny;
-    }
-  },
-
-  updateEnemies() {
-    for (const enemy of this.enemies) {
-      enemy.shootTimer++;
-      if (this.level >= 6 && enemy.shootTimer > 60) {
-        enemy.shootTimer = 0;
-        const dist = Math.hypot(this.player.x - enemy.x, this.player.y - enemy.y);
-        if (dist < 8) {
-          const angle = Math.atan2(this.player.y - enemy.y, this.player.x - enemy.x);
-          this.projectiles.push({
-            x: enemy.x, y: enemy.y,
-            vx: Math.cos(angle) * ENEMY_PROJECTILE_SPEED,
-            vy: Math.sin(angle) * ENEMY_PROJECTILE_SPEED,
-          });
+  stepChads(now, dt) {
+    for (const e of this.enemies) {
+      const dx = this.player.x - e.x, dy = this.player.y - e.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      let sx = dx / dist, sy = dy / dist;
+      let speed = e.speed;
+      if (e.cls === "berserker" && dist < 5.5) speed *= 1.55;
+      if (e.cls === "archer" && dist < 2.4) { sx = -sx; sy = -sy; }
+      if (e.cls === "archer" && dist < 5.5 && dist > 2.4) speed *= 0.35;
+      const aheadX = Math.round(e.x + sx), aheadY = Math.round(e.y + sy);
+      if (!this.maze.canMoveTo(aheadX, aheadY) || now < e.wanderUntil) {
+        if (now > e.wanderUntil) {
+          const opts = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([wx, wy]) => this.maze.canMoveTo(Math.round(e.x + wx), Math.round(e.y + wy)));
+          const pick = opts[Math.floor(Math.random() * opts.length)] || [0, 0];
+          e.wanderX = pick[0]; e.wanderY = pick[1]; e.wanderUntil = now + 450;
         }
+        sx = e.wanderX; sy = e.wanderY; speed = e.speed * 0.8;
       }
-
-      let targetX = this.player.x, targetY = this.player.y;
-      const dist = Math.hypot(targetX - enemy.x, targetY - enemy.y);
-      if (dist > 0.1) {
-        enemy.vx = (targetX - enemy.x) / dist * enemy.speed;
-        enemy.vy = (targetY - enemy.y) / dist * enemy.speed;
+      this.nudge(e, sx, sy, speed, dt);
+      if (Math.abs(sx) + Math.abs(sy) > 0) {
+        e.faceX = Math.abs(sx) >= Math.abs(sy) ? Math.sign(sx) || 1 : 0;
+        e.faceY = Math.abs(sy) > Math.abs(sx) ? Math.sign(sy) || 1 : 0;
       }
+      this.chadAttack(e, now, dist);
+      if (this.touching(e.x, e.y, 0.42)) { this.loseLife(); return; }
+    }
+  },
 
-      const nx = enemy.x + enemy.vx;
-      const ny = enemy.y + enemy.vy;
-      if (this.maze.canMoveTo(Math.round(nx), Math.round(ny))) {
-        enemy.x = nx;
-        enemy.y = ny;
+  chadAttack(e, now, dist) {
+    if (now < e.nextAtk) return;
+    if (e.cls === "spearman" && dist < 1.45) {
+      const dot = e.faceX * (this.player.x - e.x) + e.faceY * (this.player.y - e.y);
+      e.thrustUntil = now + 160;
+      e.nextAtk = now + 680;
+      if (dot > 0.15) this.loseLife();
+      return;
+    }
+    if (e.cls === "archer" && dist < 8) {
+      const dx = this.player.x - e.x, dy = this.player.y - e.y;
+      const d = Math.hypot(dx, dy) || 1;
+      this.projectiles.push({ x: e.x, y: e.y, vx: (dx / d) * 4.6, vy: (dy / d) * 4.6, kind: "arrow" });
+      e.nextAtk = now + 1300;
+      return;
+    }
+    if (e.cls === "berserker" && this.level >= 6 && dist < 7) {
+      const dx = this.player.x - e.x, dy = this.player.y - e.y;
+      const d = Math.hypot(dx, dy) || 1;
+      this.projectiles.push({ x: e.x, y: e.y, vx: (dx / d) * 2.6, vy: (dy / d) * 2.6, kind: "acid" });
+      e.nextAtk = now + 2200;
+    }
+  },
+
+  stepBoss(now, dt) {
+    const b = this.boss;
+    if (b.hp <= 0) return;
+    if (b.state === "ground" && now > b.nextHop) {
+      b.state = "crouch";
+      b.crouchUntil = now + 220;
+    } else if (b.state === "crouch" && now > b.crouchUntil) {
+      const hop = this.pickHop();
+      b.hop = { x0: b.x, y0: b.y, x1: hop.x, y1: hop.y, t0: now, dur: 320 };
+      b.state = "air";
+    } else if (b.state === "air") {
+      const p = Math.min(1, (now - b.hop.t0) / b.hop.dur);
+      b.x = b.hop.x0 + (b.hop.x1 - b.hop.x0) * p;
+      b.y = b.hop.y0 + (b.hop.y1 - b.hop.y0) * p;
+      if (p >= 1) {
+        b.x = b.hop.x1; b.y = b.hop.y1;
+        b.state = "ground";
+        b.nextHop = now + 780;
       }
     }
+    if (b.state !== "air" && this.touching(b.x, b.y, 0.95)) {
+      this.loseLife();
+      return;
+    }
+    if (now > b.nextShot) {
+      const dx = this.player.x - b.x, dy = this.player.y - b.y;
+      const d = Math.hypot(dx, dy) || 1;
+      this.projectiles.push({ x: b.x, y: b.y, vx: (dx / d) * 3.4, vy: (dy / d) * 3.4, kind: "fire" });
+      b.nextShot = now + 1500;
+    }
+    while (this.launcherQueue.length && this.launcherQueue[0] <= now) {
+      this.launcherQueue.shift();
+      if (this.launchers.length < 3) this.spawnLauncher();
+    }
+  },
 
-    for (let i = 0; i < this.projectiles.length; i++) {
-      const proj = this.projectiles[i];
-      proj.x += proj.vx;
-      proj.y += proj.vy;
-      if (proj.x < 0 || proj.x >= this.maze.size || proj.y < 0 || proj.y >= this.maze.size || !this.maze.canMoveTo(Math.round(proj.x), Math.round(proj.y))) {
+  pickHop() {
+    const dirs = [[2, 0], [-2, 0], [0, 2], [0, -2], [3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]];
+    dirs.sort((a, c) => {
+      const da = Math.hypot(this.boss.x + a[0] - this.player.x, this.boss.y + a[1] - this.player.y);
+      const db = Math.hypot(this.boss.x + c[0] - this.player.x, this.boss.y + c[1] - this.player.y);
+      return da - db;
+    });
+    for (const [dx, dy] of dirs) {
+      const x = Math.round(this.boss.x + dx), y = Math.round(this.boss.y + dy);
+      if (this.maze.canMoveTo(x, y)) return { x, y };
+    }
+    return { x: Math.round(this.boss.x), y: Math.round(this.boss.y) };
+  },
+
+  nudge(a, sx, sy, speed, dt) {
+    const len = Math.hypot(sx, sy) || 1;
+    const vx = (sx / len) * speed, vy = (sy / len) * speed;
+    const nx = a.x + vx * dt, ny = a.y + vy * dt;
+    if (this.maze.canMoveTo(Math.round(nx), Math.round(a.y))) a.x = nx;
+    if (this.maze.canMoveTo(Math.round(a.x), Math.round(ny))) a.y = ny;
+  },
+
+  stepShots(now, dt) {
+    for (let i = this.projectiles.length - 1; i >= 0; i--) {
+      const p = this.projectiles[i];
+      if (p.kind === "rocket" && this.boss && this.boss.hp > 0) {
+        const dx = this.boss.x - p.x, dy = this.boss.y - p.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const spd = 6.2;
+        p.vx += ((dx / d) * spd - p.vx) * Math.min(1, dt * 3);
+        p.vy += ((dy / d) * spd - p.vy) * Math.min(1, dt * 3);
+      }
+      const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
+      if (!this.maze.canMoveTo(Math.round(nx), Math.round(ny))) {
         this.projectiles.splice(i, 1);
-        i--;
-      } else if (Math.hypot(proj.x - this.player.x, proj.y - this.player.y) < 0.5) {
-        this.loseLife();
-        return;
+        continue;
+      }
+      p.x = nx; p.y = ny;
+      if (p.kind === "rocket" && this.boss && Math.hypot(p.x - this.boss.x, p.y - this.boss.y) < 1.15) {
+        this.projectiles.splice(i, 1);
+        this.damageBoss(now);
+        continue;
+      }
+      if (p.kind !== "rocket" && this.touching(p.x, p.y, 0.38)) {
+        this.projectiles.splice(i, 1);
+        if (p.kind === "acid") this.slowUntil = now + 2000;
+        else { this.loseLife(); return; }
       }
     }
   },
 
-  checkCollisions() {
-    for (const enemy of this.enemies) {
-      if (Math.hypot(enemy.x - this.player.x, enemy.y - this.player.y) < 0.5) {
-        this.loseLife();
-        return;
-      }
-      if (this.player2 && Math.hypot(enemy.x - this.player2.x, enemy.y - this.player2.y) < 0.5) {
-        this.loseLife();
-        return;
-      }
-    }
+  touching(x, y, r) {
+    if (Math.hypot(x - this.player.x, y - this.player.y) < r) return true;
+    if (this.player2 && Math.hypot(x - this.player2.x, y - this.player2.y) < r) return true;
+    return false;
+  },
 
-    const gridSize = this.maze.size;
-    const exitX = gridSize - 1, exitY = gridSize - 1;
-    
-    if (this.player.x === exitX && this.player.y === exitY) {
-      this.nextLevel();
+  damageBoss(now) {
+    if (!this.boss || this.boss.hp <= 0) return;
+    this.boss.hp--;
+    this.boss.flash = now + 90;
+    this.updateHUD();
+    if (this.boss.hp <= 0) {
+      this.showVictoryScreen("Ten rockets. The eggplant king is down. You are worthy of Gungnir.");
     }
-    if (this.player2 && this.player2.x === exitX && this.player2.y === exitY) {
-      this.nextLevel();
-    }
+  },
+
+  checkExit() {
+    const x = this.maze.size - 1, y = this.maze.size - 1;
+    if (this.player.x === x && this.player.y === y) this.winLevel();
+    else if (this.player2 && this.player2.x === x && this.player2.y === y) this.winLevel();
+  },
+
+  winLevel() {
+    this.gameRunning = false;
+    const next = this.level + 1;
+    setTimeout(() => this.startLevel(next), 180);
   },
 
   loseLife() {
-    this.gameRunning = false;
-    setTimeout(() => this.nextLife(), 500);
-  },
-
-  gameLoop() {
     if (!this.gameRunning) return;
-
-    this.handleInput();
-    this.updateEnemies();
-    this.checkCollisions();
-
-    if (this.character === 'saddle') {
-      this.timeRemaining -= 16;
-      if (this.timeRemaining <= 0) {
-        this.loseLife();
-        return;
-      }
-      this.updateHUD();
+    this.gameRunning = false;
+    if (this.level >= 10) {
+      this.showGameOver("One life. The eggplant king got you.");
+      return;
     }
-
-    this.draw();
-    requestAnimationFrame(() => this.gameLoop());
+    this.life++;
+    setTimeout(() => { if (!this.gameRunning) this.beginLife(); }, 420);
   },
 
-  draw() {
+  updateHUD() {
+    document.getElementById("hudLevel").textContent = "LEVEL " + this.level + " / 10";
+    const names = { crazybot: "Crazy Bot", twinbots: "Twin Bots", saddle: "Saddle", pilot: "Robot" };
+    document.getElementById("hudCharacter").textContent = names[this.character] || "";
+    const timer = document.getElementById("hudTimer");
+    timer.textContent = this.character === "saddle" ? Math.max(0, Math.ceil(this.timeRemaining / 1000)) + "s" : "";
+    const bar = document.getElementById("hudBoss");
+    bar.replaceChildren();
+    if (this.boss) {
+      bar.style.display = "flex";
+      for (let i = 0; i < 10; i++) {
+        const pip = document.createElement("i");
+        if (i < this.boss.hp) pip.className = "on";
+        bar.appendChild(pip);
+      }
+    } else bar.style.display = "none";
+  },
+
+  layout() {
+    const n = this.maze.size;
+    const cell = Math.min(CELL, Math.floor(this.canvas.width / (n + 2)));
+    return {
+      cell,
+      ox: (this.canvas.width - n * cell) / 2,
+      oy: (this.canvas.height - n * cell) / 2 + 16
+    };
+  },
+
+  draw(now) {
     const ctx = this.ctx;
-    ctx.fillStyle = '#0b0d10';
+    const { cell, ox, oy } = this.layout();
+    ctx.fillStyle = "#0b0d10";
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-    const gridSize = this.maze.size;
-    const cellSize = Math.min(CELL_SIZE, Math.floor(this.canvas.width / (gridSize + 2)));
-    const offsetX = (this.canvas.width - gridSize * cellSize) / 2;
-    const offsetY = (this.canvas.height - gridSize * cellSize) / 2 + 20;
-
-    // Draw maze
-    for (let y = 0; y < gridSize; y++) {
-      for (let x = 0; x < gridSize; x++) {
-        const px = offsetX + x * cellSize;
-        const py = offsetY + y * cellSize;
+    for (let y = 0; y < this.maze.size; y++) {
+      for (let x = 0; x < this.maze.size; x++) {
+        const px = ox + x * cell, py = oy + y * cell;
         if (this.maze.grid[y][x] === 1) {
-          ctx.fillStyle = '#313843';
-          ctx.fillRect(px, py, cellSize, cellSize);
-          ctx.strokeStyle = '#242a32';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(px, py, cellSize, cellSize);
+          ctx.fillStyle = "#313843";
+          ctx.fillRect(px, py, cell, cell);
+          ctx.fillStyle = "#3d4654";
+          ctx.fillRect(px, py, cell, 2);
         } else {
-          ctx.fillStyle = '#181c22';
-          ctx.fillRect(px, py, cellSize, cellSize);
+          ctx.fillStyle = (x + y) % 2 ? "#14181e" : "#181c22";
+          ctx.fillRect(px, py, cell, cell);
         }
       }
     }
+    if (!this.boss) this.drawDoor(ox + (this.maze.size - 1) * cell, oy + (this.maze.size - 1) * cell, cell);
+    for (const L of this.launchers) this.drawLauncher(ox + L.x * cell, oy + L.y * cell, cell);
+    for (const p of this.projectiles) this.drawShot(ox + p.x * cell, oy + p.y * cell, cell, p);
+    const bob = Math.floor(now / 160) % 2;
+    for (const e of this.enemies) this.drawChad(ox + e.x * cell, oy + e.y * cell, cell, e, bob, now);
+    if (this.boss) this.drawKing(ox, oy, cell, now);
+    const kind = { crazybot: "crazy", twinbots: "happy", saddle: "saddle", pilot: "pilot" }[this.character];
+    this.drawRobot(ox + this.player.x * cell, oy + this.player.y * cell, cell, kind, bob, now < this.slowUntil);
+    if (this.player2) this.drawRobot(ox + this.player2.x * cell, oy + this.player2.y * cell, cell, "angry", bob, false);
+  },
 
-    // Draw exit
-    const exitX = offsetX + (gridSize - 1) * cellSize;
-    const exitY = offsetY + (gridSize - 1) * cellSize;
-    ctx.fillStyle = '#2fbf8a';
-    ctx.fillRect(exitX, exitY, cellSize, cellSize);
-    ctx.fillStyle = '#181c22';
-    ctx.font = `${cellSize * 0.6}px "Space Mono"`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('E', exitX + cellSize / 2, exitY + cellSize / 2);
+  drawDoor(x, y, s) {
+    const ctx = this.ctx;
+    ctx.fillStyle = "#12161c";
+    ctx.fillRect(x, y, s, s);
+    ctx.fillStyle = "#5e6772";
+    ctx.fillRect(x + 1, y + 1, s - 2, s - 2);
+    ctx.fillStyle = "#8b95a1";
+    ctx.fillRect(x + 2, y + 2, s - 4, Math.max(2, Math.floor(s * 0.12)));
+    const dw = Math.max(4, Math.floor(s * 0.36));
+    const dh = Math.max(8, Math.floor(s * 0.68));
+    const dx = x + Math.floor((s - dw) / 2);
+    const dy = y + s - dh - Math.max(2, Math.floor(s * 0.08));
+    ctx.fillStyle = "#2a313a";
+    ctx.fillRect(dx - 1, dy, dw + 2, dh);
+    ctx.fillStyle = "#06382c";
+    ctx.fillRect(dx, dy, dw, dh);
+    ctx.fillStyle = "#1ee6a0";
+    ctx.fillRect(dx + 1, dy + 1, Math.max(1, dw - 2), dh - 2);
+    ctx.fillStyle = "#f3fff9";
+    ctx.fillRect(dx + Math.floor(dw / 2), dy + 2, Math.max(1, Math.floor(dw * 0.18)), Math.max(2, dh - 5));
+    ctx.fillStyle = "#c5ccd4";
+    ctx.fillRect(dx - 1, y + s - Math.max(3, Math.floor(s * 0.12)), dw + 2, Math.max(2, Math.floor(s * 0.1)));
+  },
 
-    // Draw player (magenta/purple pixel)
-    this.drawPixelSprite(offsetX + this.player.x * cellSize + cellSize / 2, offsetY + this.player.y * cellSize + cellSize / 2, '#ff1493', cellSize * 0.4);
-
-    // Draw player2 for twin bots
-    if (this.player2) {
-      this.drawPixelSprite(offsetX + this.player2.x * cellSize + cellSize / 2, offsetY + this.player2.y * cellSize + cellSize / 2, '#ff69b4', cellSize * 0.4);
-    }
-
-    // Draw enemies (eggplant/purple bots)
-    for (const enemy of this.enemies) {
-      this.drawEnemySprite(offsetX + enemy.x * cellSize, offsetY + enemy.y * cellSize, cellSize * 0.7, enemy);
-    }
-
-    // Draw projectiles (small green dots)
-    ctx.fillStyle = '#ff6b35';
-    for (const proj of this.projectiles) {
-      ctx.fillRect(offsetX + proj.x * cellSize + cellSize / 2 - 2, offsetY + proj.y * cellSize + cellSize / 2 - 2, 4, 4);
+  drawRobot(x, y, s, face, bob, slowed) {
+    const ps = Math.max(1, Math.floor(s / 14));
+    const ox = x + Math.floor((s - ps * 9) / 2);
+    const oy = y + Math.floor((s - ps * 13) / 2) + (bob ? ps : 0);
+    const ctx = this.ctx;
+    const blot = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(ox + px * ps, oy + py * ps, w * ps, h * ps); };
+    blot(4, 0, 1, 1, face === "angry" ? RED : "#f6dc8a");
+    blot(4, 1, 1, 2, RED);
+    blot(2, 3, 5, 3, GREY);
+    blot(2, 3, 5, 1, RED);
+    blot(3, 6, 3, 3, GREY);
+    blot(3, 6, 3, 1, RED);
+    blot(1, 7, 1, 3, GREY_D);
+    blot(7, 7, 1, 3, GREY_D);
+    blot(3, 9, 1, 3, GREY_D);
+    blot(5, 9, 1, 3, GREY_D);
+    if (bob) { blot(2, 11, 2, 1, GREY); blot(5, 12, 2, 1, GREY); }
+    else { blot(2, 12, 2, 1, GREY); blot(5, 11, 2, 1, GREY); }
+    ctx.fillStyle = slowed ? "#7ec8ff" : "#101318";
+    if (face === "crazy") {
+      blot(3, 4, 1, 1, RED); blot(5, 4, 1, 1, "#7ec8ff");
+      blot(3, 5, 3, 1, RED);
+    } else if (face === "happy") {
+      blot(3, 4, 1, 1, "#101318"); blot(5, 4, 1, 1, "#101318");
+      blot(3, 5, 3, 1, "#1a7f4e");
+    } else if (face === "angry") {
+      blot(2, 4, 2, 1, RED); blot(5, 4, 2, 1, RED);
+      blot(3, 5, 3, 1, "#101318");
+    } else if (face === "saddle") {
+      blot(3, 4, 1, 1, "#f6dc8a"); blot(5, 4, 1, 1, "#f6dc8a");
+      blot(4, 5, 1, 1, RED);
+      blot(1, 6, 1, 1, RED_D); blot(7, 6, 1, 1, RED_D);
+    } else {
+      blot(3, 4, 3, 1, "#9fd0ff");
+      blot(3, 5, 3, 1, RED);
     }
   },
 
-  drawPixelSprite(x, y, color, size) {
+  drawChad(x, y, s, e, bob, now) {
+    const ps = Math.max(1, Math.floor(s / 14));
+    const ox = x + (s - ps * 10) / 2;
+    const oy = y + (s - ps * 14) / 2 + (bob ? ps : 0);
+    const body = e.cls === "archer" ? "#2f8f5b" : e.cls === "berserker" ? "#c4453a" : "#7a3e8a";
     const ctx = this.ctx;
-    ctx.fillStyle = color;
-    const s = size / 3;
-    ctx.fillRect(x - s, y - s, size, size);
+    const blot = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(ox + px * ps, oy + py * ps, w * ps, h * ps); };
+    blot(3, 0, 4, 2, "#3d8f4a");
+    blot(6, 1, 2, 2, "#57d18a");
+    blot(2, 2, 6, 7, body);
+    blot(3, 3, 2, 2, "#f4efe4");
+    blot(4, 8, 2, 2, body);
+    blot(3, 10, 1, 2, "#243024");
+    blot(6, 10, 1, 2, "#243024");
+    if (bob) blot(2, 12, 2, 1, "#243024"); else blot(6, 12, 2, 1, "#243024");
+    const thrusting = now < e.thrustUntil;
+    if (e.cls === "spearman") {
+      const len = thrusting ? 8 : 5;
+      ctx.fillStyle = "#c2a36b";
+      if (e.faceX >= 0) ctx.fillRect(ox + 8 * ps, oy + 5 * ps, len * ps, ps);
+      else ctx.fillRect(ox + (2 - len) * ps, oy + 5 * ps, len * ps, ps);
+      ctx.fillStyle = "#d7dde6";
+      const tip = e.faceX >= 0 ? 8 + len - 1 : 2 - len;
+      ctx.fillRect(ox + tip * ps, oy + 4 * ps, ps, 3 * ps);
+    } else if (e.cls === "archer") {
+      ctx.fillStyle = "#e6d3a1";
+      ctx.fillRect(ox + 8 * ps, oy + 4 * ps, ps, 4 * ps);
+      ctx.fillStyle = "#f6dc8a";
+      ctx.fillRect(ox + 7 * ps, oy + 6 * ps, 4 * ps, ps);
+    } else {
+      ctx.fillStyle = "#d9dde3";
+      ctx.fillRect(ox + ps, oy + 4 * ps, 3 * ps, ps);
+      ctx.fillRect(ox + 7 * ps, oy + 4 * ps, 3 * ps, ps);
+      ctx.fillStyle = "#8d97a3";
+      ctx.fillRect(ox + 0, oy + 3 * ps, ps, 3 * ps);
+      ctx.fillRect(ox + 10 * ps, oy + 3 * ps, ps, 3 * ps);
+    }
   },
 
-  drawEnemySprite(x, y, size, enemy) {
+  drawKing(ox, oy, cell, now) {
+    const b = this.boss;
+    const s = cell * 2.15;
+    const hop = b.state === "air" ? Math.sin(Math.min(1, (now - b.hop.t0) / b.hop.dur) * Math.PI) * cell * 0.85 : 0;
+    const squash = b.state === "crouch" ? cell * 0.12 : 0;
+    const x = ox + b.x * cell - s / 2;
+    const y = oy + b.y * cell - s * 0.72 - hop + squash;
     const ctx = this.ctx;
-    ctx.fillStyle = '#8b4789';
-    const s = size / 2;
-    ctx.fillRect(x + s - s / 2, y + s - s / 2, s, size);
-    ctx.fillStyle = '#a855a8';
-    ctx.fillRect(x + s - s / 4, y + s - s / 4, s / 2, s / 2);
+    const flash = now < b.flash;
+    ctx.fillStyle = flash ? "#fff4ea" : "#5a2d82";
+    ctx.fillRect(x + s * 0.18, y + s * 0.28, s * 0.64, s * 0.5);
+    ctx.fillStyle = flash ? "#fff" : "#3d8f4a";
+    ctx.fillRect(x + s * 0.3, y + s * 0.08, s * 0.4, s * 0.16);
+    ctx.fillStyle = "#57d18a";
+    ctx.fillRect(x + s * 0.62, y + s * 0.12, s * 0.22, s * 0.1);
+    ctx.fillStyle = "#f0cf72";
+    ctx.fillRect(x + s * 0.28, y + s * 0.02, s * 0.44, s * 0.1);
+    ctx.fillRect(x + s * 0.34, y, s * 0.08, s * 0.08);
+    ctx.fillRect(x + s * 0.58, y, s * 0.08, s * 0.08);
+    ctx.fillStyle = "#f4efe4";
+    ctx.fillRect(x + s * 0.32, y + s * 0.38, s * 0.12, s * 0.1);
+    ctx.fillRect(x + s * 0.56, y + s * 0.38, s * 0.12, s * 0.1);
+    ctx.fillStyle = "#e0484f";
+    ctx.fillRect(x + s * 0.34, y + s * 0.4, s * 0.08, s * 0.06);
+    ctx.fillRect(x + s * 0.58, y + s * 0.4, s * 0.08, s * 0.06);
+    ctx.fillStyle = "#2a1838";
+    const foot = Math.floor(now / 140) % 2 ? 0.08 : 0;
+    ctx.fillRect(x + s * 0.22, y + s * 0.74, s * 0.18, s * (0.12 + foot));
+    ctx.fillRect(x + s * 0.6, y + s * 0.74, s * 0.18, s * (0.12 + (foot ? 0 : 0.08)));
+  },
+
+  drawLauncher(x, y, s) {
+    const ctx = this.ctx;
+    ctx.fillStyle = "#3a414c";
+    ctx.fillRect(x + s * 0.15, y + s * 0.62, s * 0.7, s * 0.22);
+    ctx.fillStyle = "#9aa3af";
+    ctx.fillRect(x + s * 0.42, y + s * 0.22, s * 0.16, s * 0.42);
+    ctx.fillStyle = "#e0484f";
+    ctx.fillRect(x + s * 0.38, y + s * 0.12, s * 0.24, s * 0.14);
+    ctx.fillStyle = "#f6dc8a";
+    ctx.fillRect(x + s * 0.46, y + s * 0.28, s * 0.08, s * 0.16);
+  },
+
+  drawShot(x, y, s, p) {
+    const ctx = this.ctx;
+    const u = Math.max(3, s * 0.22);
+    if (p.kind === "arrow") {
+      ctx.fillStyle = "#e6d3a1";
+      ctx.fillRect(x - u, y - 1, u * 2, 2);
+      ctx.fillStyle = "#f6dc8a";
+      ctx.fillRect(x + (p.vx >= 0 ? u * 0.4 : -u), y - 2, 3, 4);
+    } else if (p.kind === "acid") {
+      ctx.fillStyle = "#b6e23a";
+      ctx.fillRect(x - 3, y - 3, 6, 6);
+      ctx.fillStyle = "#edff9a";
+      ctx.fillRect(x - 1, y - 1, 2, 2);
+    } else if (p.kind === "fire") {
+      ctx.fillStyle = "#ff8a3d";
+      ctx.fillRect(x - 5, y - 5, 10, 10);
+      ctx.fillStyle = "#ffe08a";
+      ctx.fillRect(x - 2, y - 2, 4, 4);
+    } else {
+      ctx.fillStyle = "#c5ccd4";
+      ctx.fillRect(x - u, y - 2, u * 1.6, 4);
+      ctx.fillStyle = "#e0484f";
+      ctx.fillRect(x + (p.vx >= 0 ? u * 0.3 : -u), y - 3, u * 0.5, 6);
+      ctx.fillStyle = "#f6dc8a";
+      ctx.fillRect(x - (p.vx >= 0 ? u : 0), y - 1, 3, 2);
+    }
+  },
+
+  hideScreens() {
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("gameOverScreen").style.display = "none";
+    document.getElementById("victoryScreen").style.display = "none";
   },
 
   showStartScreen() {
     this.gameRunning = false;
-    document.getElementById('startScreen').style.display = 'flex';
-    document.getElementById('gameOverScreen').style.display = 'none';
-    document.getElementById('victoryScreen').style.display = 'none';
+    document.getElementById("startScreen").style.display = "flex";
+    document.getElementById("gameOverScreen").style.display = "none";
+    document.getElementById("victoryScreen").style.display = "none";
   },
 
   showGameOver(text) {
     this.gameRunning = false;
-    document.getElementById('gameOverText').textContent = text;
-    document.getElementById('gameOverScreen').style.display = 'flex';
-    document.getElementById('startScreen').style.display = 'none';
-    document.getElementById('victoryScreen').style.display = 'none';
+    document.getElementById("gameOverText").textContent = text;
+    document.getElementById("gameOverScreen").style.display = "flex";
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("victoryScreen").style.display = "none";
   },
 
-  showVictoryScreen() {
+  showVictoryScreen(text) {
     this.gameRunning = false;
-    document.getElementById('victoryText').textContent = 'You conquered all 10 levels! You are worthy of Gungnir!';
-    document.getElementById('victoryScreen').style.display = 'flex';
-    document.getElementById('startScreen').style.display = 'none';
-    document.getElementById('gameOverScreen').style.display = 'none';
+    document.getElementById("victoryText").textContent = text || "You are worthy of Gungnir.";
+    document.getElementById("victoryScreen").style.display = "flex";
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("gameOverScreen").style.display = "none";
   }
 };
 
-window.addEventListener('load', () => game.init());
+addEventListener("load", () => game.init());
 </script>
 </body>
 </html>
