@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gungnir's Maze | VOR7IX</title>
-<meta name="description" content="Gungnir's Maze: a hidden 16-bit maze. Nine maze levels, then the eggplant king on level 10.">
+<meta name="description" content="Gungnir's Maze: taco exits, purple eggplant Chads, acid spitters, and the eggplant king.">
 <meta name="theme-color" content="#0b0d10">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <style>
@@ -43,7 +43,7 @@ canvas { display: block; max-width: 100%; height: auto; image-rendering: pixelat
   </div>
   <div id="startScreen">
     <div class="screen-title">Gungnir's Maze</div>
-    <div class="screen-text">Nine maze levels, three lives each. Level 10 is the eggplant king: one robot, rocket pads, ten hits.</div>
+    <div class="screen-text">Reach the taco exit. Purple eggplant Chads hunt you — spitters leave 5s acid puddles. Saddle (3rd life) has a hard 10s fuse: boom = game over. Level 10 is the eggplant king.</div>
     <button class="screen-btn" onclick="game.startGame()">Start Game</button>
     <div class="controls">Arrow keys or WASD. R restarts. Boss test: <b>?level=boss</b></div>
   </div>
@@ -75,33 +75,49 @@ canvas { display: block; max-width: 100%; height: auto; image-rendering: pixelat
    Level 10: eggplant-king boss, one robot, 10 rocket hits.
    Twin Bots: left/right input is mirrored (dx flipped, dy shared). Either bot
    on the exit wins the level; a hit on either bot spends the life.
-   Saddle: 10s from spawn, plus 0.75s for each grid cell past 8 so bigger
-   mazes stay beatable. */
+   Saddle: hard 10s fuse from spawn — times out, explodes, game over. */
 const GRID_SIZES = [6, 7, 8, 9, 10, 11, 12, 13, 14];
 const CELL = 30;
 const GREY = "#b7bcc4";
 const GREY_D = "#6b7280";
 const RED = "#d64545";
 const RED_D = "#8e2424";
+const BOSS_TAUNTS = ["HOHOHO", "your fuckin lame", "aHAHAH"];
+
+function freshSeed() {
+  const buf = new Uint32Array(2);
+  crypto.getRandomValues(buf);
+  return (buf[0] ^ (buf[1] << 1) ^ (Math.floor(performance.now() * 1000) >>> 0)) >>> 0;
+}
 
 class Maze {
   constructor(size, seed) {
     this.size = size;
-    this.seed = seed;
+    this.seed = seed >>> 0;
     this.grid = this.generate();
+    this.fingerprint = this.grid.map((row) => row.join("")).join("|");
   }
-  rng(a = 0, b = 1) {
-    this.seed = (this.seed * 9301 + 49297) % 233280;
-    return a + (this.seed / 233280) * (b - a);
+  rng() {
+    // mulberry32
+    let t = (this.seed += 0x6D2B79F5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
   generate() {
     const grid = Array.from({ length: this.size }, () => Array(this.size).fill(1));
     const stack = [{ x: 0, y: 0 }];
     grid[0][0] = 0;
-    const dirs = [[0, -2], [2, 0], [0, 2], [-2, 0]];
+    const baseDirs = [[0, -2], [2, 0], [0, 2], [-2, 0]];
     while (stack.length) {
       const cur = stack[stack.length - 1];
       const neighbors = [];
+      // shuffle dirs each step so layouts diverge even with similar seeds
+      const dirs = baseDirs.slice();
+      for (let i = dirs.length - 1; i > 0; i--) {
+        const j = Math.floor(this.rng() * (i + 1));
+        [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
+      }
       for (const [dx, dy] of dirs) {
         const nx = cur.x + dx, ny = cur.y + dy;
         if (nx >= 0 && ny >= 0 && nx < this.size && ny < this.size && grid[ny][nx] === 1) {
@@ -114,21 +130,78 @@ class Maze {
       grid[next.y][next.x] = 0;
       stack.push(next);
     }
+    this.openExit(grid);
+    this.braid(grid);
+    this.openExit(grid);
+    return grid;
+  }
+  openExit(grid) {
     const exit = { x: this.size - 1, y: this.size - 1 };
     if (grid[exit.y][exit.x] === 1) {
       let x = exit.x, y = exit.y;
       while (grid[y][x] === 1) {
         grid[y][x] = 0;
+        if (x > 0 && grid[y][x - 1] === 0) { x--; break; }
+        if (y > 0 && grid[y - 1][x] === 0) { y--; break; }
         if (x > 0) x--;
         else if (y > 0) y--;
         else break;
       }
+      grid[exit.y][exit.x] = 0;
     }
-    return grid;
+    // guarantee a carved approach if exit was isolated on odd grids
+    if (this.size > 1) {
+      grid[exit.y][exit.x - 1] = 0;
+      grid[exit.y - 1][exit.x] = 0;
+    }
+  }
+  braid(grid) {
+    // knock down a few walls to add loops so one Chad can't seal the only route
+    const walls = [];
+    for (let y = 1; y < this.size - 1; y++) {
+      for (let x = 1; x < this.size - 1; x++) {
+        if (grid[y][x] !== 1) continue;
+        const open = [[0, -1], [1, 0], [0, 1], [-1, 0]].filter(([dx, dy]) => grid[y + dy][x + dx] === 0).length;
+        if (open >= 2) walls.push({ x, y });
+      }
+    }
+    const target = Math.max(2, Math.floor(walls.length * 0.12));
+    for (let n = 0; n < target && walls.length; n++) {
+      const i = Math.floor(this.rng() * walls.length);
+      const w = walls.splice(i, 1)[0];
+      grid[w.y][w.x] = 0;
+    }
   }
   canMoveTo(x, y) {
     if (x < 0 || y < 0 || x >= this.size || y >= this.size) return false;
     return this.grid[y][x] === 0;
+  }
+  /** Shortest open path from start to exit; used as a Chad-free lane. */
+  solutionPath(sx = 0, sy = 0, ex = this.size - 1, ey = this.size - 1) {
+    const key = (x, y) => x + "," + y;
+    const q = [{ x: sx, y: sy }];
+    const prev = new Map([[key(sx, sy), null]]);
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    while (q.length) {
+      const cur = q.shift();
+      if (cur.x === ex && cur.y === ey) break;
+      for (const [dx, dy] of dirs) {
+        const nx = cur.x + dx, ny = cur.y + dy;
+        const k = key(nx, ny);
+        if (prev.has(k) || !this.canMoveTo(nx, ny)) continue;
+        prev.set(k, cur);
+        q.push({ x: nx, y: ny });
+      }
+    }
+    const end = key(ex, ey);
+    if (!prev.has(end)) return new Set([key(sx, sy), end]);
+    const path = new Set();
+    let node = { x: ex, y: ey };
+    while (node) {
+      path.add(key(node.x, node.y));
+      node = prev.get(key(node.x, node.y));
+    }
+    return path;
   }
 }
 
@@ -156,6 +229,7 @@ const game = {
   player2: null,
   enemies: [],
   projectiles: [],
+  puddles: [],
   launchers: [],
   launcherQueue: [],
   boss: null,
@@ -167,6 +241,10 @@ const game = {
   raf: 0,
   lastT: 0,
   testBoss: false,
+  seenMazes: new Set(),
+  safePath: new Set(),
+  runToken: 0,
+  exploding: null,
 
   init() {
     this.ctx = this.canvas.getContext("2d");
@@ -175,6 +253,11 @@ const game = {
     this.testBoss = q === "boss";
     if (this.testBoss) this.startLevel(10);
     else this.showStartScreen();
+  },
+
+  newRun() {
+    this.runToken = freshSeed();
+    this.seenMazes = new Set();
   },
 
   setupControls() {
@@ -199,6 +282,7 @@ const game = {
   },
 
   startGame() {
+    this.newRun();
     this.startLevel(this.testBoss ? 10 : 1);
   },
 
@@ -210,8 +294,10 @@ const game = {
     this.launchers = [];
     this.launcherQueue = [];
     this.projectiles = [];
+    this.puddles = [];
     this.player2 = null;
     this.slowUntil = 0;
+    this.safePath = new Set();
     if (n >= 10) this.beginBoss();
     else this.beginLife();
   },
@@ -224,15 +310,33 @@ const game = {
     const names = ["crazybot", "twinbots", "saddle"];
     this.character = names[this.life];
     const gridSize = GRID_SIZES[this.level - 1];
-    this.maze = new Maze(gridSize, (Date.now() + this.level * 17 + this.life) % 233280);
+    this.maze = this.uniqueMaze(gridSize);
+    this.safePath = this.maze.solutionPath();
     this.player = { x: 0, y: 0 };
     this.player2 = this.character === "twinbots" ? this.cornerBot() : null;
     this.enemies = this.spawnChads(gridSize);
     this.projectiles = [];
-    const extra = Math.max(0, gridSize - 8) * 750;
-    this.timeRemaining = this.character === "saddle" ? 10000 + extra : 0;
+    this.puddles = [];
+    this.exploding = null;
+    // Saddle: hard 10-second fuse — explode + game over on timeout
+    this.timeRemaining = this.character === "saddle" ? 10000 : 0;
     this.nextStep = 0;
     this.kick();
+  },
+
+  uniqueMaze(gridSize) {
+    for (let attempt = 0; attempt < 48; attempt++) {
+      const seed = freshSeed() ^ (this.runToken + this.level * 9973 + this.life * 131 + attempt * 17);
+      const maze = new Maze(gridSize, seed >>> 0);
+      const path = maze.solutionPath();
+      if (path.size < 2) continue;
+      const fp = maze.fingerprint + "#" + gridSize;
+      if (this.seenMazes.has(fp)) continue;
+      this.seenMazes.add(fp);
+      return maze;
+    }
+    // last resort: accept a maze even if fingerprint collided
+    return new Maze(gridSize, freshSeed());
   },
 
   cornerBot() {
@@ -244,30 +348,34 @@ const game = {
 
   spawnChads(gridSize) {
     const pools = {
-      1: ["spearman"],
-      2: ["spearman", "spearman", "archer"],
-      3: ["spearman", "archer"],
-      4: ["spearman", "archer", "berserker"],
-      5: ["spearman", "archer", "berserker"],
-      6: ["archer", "berserker", "spearman"],
-      7: ["berserker", "archer", "spearman"],
-      8: ["berserker", "archer", "berserker"],
-      9: ["berserker", "archer", "berserker", "archer"]
+      1: ["spearman", "spitter"],
+      2: ["spearman", "spitter", "archer"],
+      3: ["spearman", "archer", "spitter"],
+      4: ["spearman", "archer", "spitter", "berserker"],
+      5: ["spitter", "archer", "berserker"],
+      6: ["archer", "berserker", "spitter", "spearman"],
+      7: ["berserker", "spitter", "archer", "spearman"],
+      8: ["berserker", "spitter", "archer", "spitter"],
+      9: ["berserker", "spitter", "archer", "spitter", "berserker"]
     };
     const pool = pools[this.level] || pools[1];
     const count = Math.min(2 + Math.floor((this.level - 1) / 2), 7);
     const list = [];
+    const avoid = [this.player, this.player2].filter(Boolean);
     for (let i = 0; i < count; i++) {
-      const spot = this.randomOpen([this.player, this.player2].filter(Boolean), 3);
+      // keep the solution lane clear so Chads can't seal the only route
+      const spot = this.randomOpen(avoid, 3, true) || this.randomOpen(avoid, 3, false);
       if (!spot) break;
+      avoid.push(spot);
       const cls = pool[i % pool.length];
-      const base = cls === "berserker" ? 2.15 : cls === "archer" ? 1.35 : 1.55;
+      const base = cls === "berserker" ? 2.15 : cls === "spitter" ? 0.55 : cls === "archer" ? 1.35 : 1.55;
       list.push({
         x: spot.x, y: spot.y, cls,
-        speed: base + (this.level - 1) * 0.08,
+        speed: base + (this.level - 1) * (cls === "spitter" ? 0.02 : 0.08),
         faceX: 1, faceY: 0,
         nextAtk: performance.now() + 400 + i * 180,
         thrustUntil: 0,
+        spitUntil: 0,
         wanderX: 0, wanderY: 0, wanderUntil: 0
       });
     }
@@ -282,7 +390,13 @@ const game = {
     this.player2 = null;
     this.enemies = [];
     this.projectiles = [];
-    this.boss = { x: 6, y: 6, hp: 10, state: "ground", nextHop: performance.now() + 700, flash: 0, nextShot: performance.now() + 900, hop: null };
+    this.puddles = [];
+    const now = performance.now();
+    this.boss = {
+      x: 6, y: 6, hp: 10, state: "ground",
+      nextHop: now + 700, flash: 0, nextShot: now + 900, hop: null,
+      nextTaunt: now + 900, taunt: null, tauntUntil: 0, laugh: 0
+    };
     this.launchers = [];
     this.launcherQueue = [];
     this.timeRemaining = 0;
@@ -290,15 +404,37 @@ const game = {
     this.kick();
   },
 
-  randomOpen(avoid, minDist) {
-    for (let n = 0; n < 80; n++) {
+  randomOpen(avoid, minDist, offSafePath = false) {
+    const exitKey = (this.maze.size - 1) + "," + (this.maze.size - 1);
+    for (let n = 0; n < 120; n++) {
       const x = 1 + Math.floor(Math.random() * (this.maze.size - 2));
       const y = 1 + Math.floor(Math.random() * (this.maze.size - 2));
       if (!this.maze.canMoveTo(x, y)) continue;
+      const k = x + "," + y;
+      if (k === "0,0" || k === exitKey) continue;
+      if (offSafePath && this.safePath.has(k)) continue;
       if (avoid.some((a) => Math.hypot(a.x - x, a.y - y) < minDist)) continue;
       return { x, y };
     }
     return null;
+  },
+
+  onSafePath(x, y) {
+    return this.safePath.has(Math.round(x) + "," + Math.round(y));
+  },
+
+  /** Nudge a Chad off the reserved solution lane when not in close chase. */
+  clearLane(e, now) {
+    if (!this.onSafePath(e.x, e.y)) return;
+    const dist = Math.hypot(this.player.x - e.x, this.player.y - e.y);
+    if (dist < 2.2) return; // close chase can use the lane briefly
+    const opts = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+      .map(([dx, dy]) => ({ x: Math.round(e.x) + dx, y: Math.round(e.y) + dy }))
+      .filter((p) => this.maze.canMoveTo(p.x, p.y) && !this.onSafePath(p.x, p.y));
+    if (!opts.length) return;
+    const pick = opts[Math.floor(Math.random() * opts.length)];
+    e.x = pick.x; e.y = pick.y;
+    e.wanderUntil = now + 500;
   },
 
   spawnLauncher() {
@@ -326,16 +462,42 @@ const game = {
   },
 
   step(now, dt) {
+    if (this.exploding) {
+      if (now >= this.exploding.until) {
+        this.exploding = null;
+        this.gameRunning = false;
+        this.showGameOver("Saddle's fuse hit 10 seconds. Boom — game over.");
+      }
+      return;
+    }
     this.handleInput(now);
     if (this.boss) this.stepBoss(now, dt);
     else this.stepChads(now, dt);
     this.stepShots(now, dt);
+    this.stepPuddles(now);
     if (this.character === "saddle") {
       this.timeRemaining -= dt * 1000;
       this.updateHUD();
-      if (this.timeRemaining <= 0) { this.loseLife(); return; }
+      if (this.timeRemaining <= 0) {
+        this.timeRemaining = 0;
+        this.startSaddleExplosion(now);
+        return;
+      }
     }
     if (!this.boss) this.checkExit();
+  },
+
+  startSaddleExplosion(now) {
+    if (!this.gameRunning || this.exploding) return;
+    this.keys = {};
+    this.exploding = {
+      x: this.player.x,
+      y: this.player.y,
+      t0: now,
+      until: now + 900
+    };
+    this.timeRemaining = 0;
+    this.updateHUD();
   },
 
   dirInput() {
@@ -389,18 +551,42 @@ const game = {
       let sx = dx / dist, sy = dy / dist;
       let speed = e.speed;
       if (e.cls === "berserker" && dist < 5.5) speed *= 1.55;
+      if (e.cls === "spitter") {
+        // slow patrol — mostly wander, weak chase
+        if (dist > 4 || now < e.wanderUntil) {
+          if (now > e.wanderUntil) {
+            let opts = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+              .filter(([wx, wy]) => this.maze.canMoveTo(Math.round(e.x + wx), Math.round(e.y + wy)));
+            const offLane = opts.filter(([wx, wy]) => !this.onSafePath(Math.round(e.x + wx), Math.round(e.y + wy)));
+            if (offLane.length) opts = offLane;
+            const pick = opts[Math.floor(Math.random() * opts.length)] || [0, 0];
+            e.wanderX = pick[0]; e.wanderY = pick[1]; e.wanderUntil = now + 900;
+          }
+          sx = e.wanderX; sy = e.wanderY;
+        }
+        speed *= 0.85;
+      }
       if (e.cls === "archer" && dist < 2.4) { sx = -sx; sy = -sy; }
       if (e.cls === "archer" && dist < 5.5 && dist > 2.4) speed *= 0.35;
       const aheadX = Math.round(e.x + sx), aheadY = Math.round(e.y + sy);
-      if (!this.maze.canMoveTo(aheadX, aheadY) || now < e.wanderUntil) {
+      const aheadOnLane = this.onSafePath(aheadX, aheadY);
+      // Prefer staying off the solution lane unless actively chasing nearby
+      if (e.cls !== "spitter" && ((aheadOnLane && dist > 2.4) || !this.maze.canMoveTo(aheadX, aheadY) || now < e.wanderUntil)) {
         if (now > e.wanderUntil) {
-          const opts = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([wx, wy]) => this.maze.canMoveTo(Math.round(e.x + wx), Math.round(e.y + wy)));
+          let opts = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+            .filter(([wx, wy]) => this.maze.canMoveTo(Math.round(e.x + wx), Math.round(e.y + wy)));
+          const offLane = opts.filter(([wx, wy]) => !this.onSafePath(Math.round(e.x + wx), Math.round(e.y + wy)));
+          if (offLane.length) opts = offLane;
           const pick = opts[Math.floor(Math.random() * opts.length)] || [0, 0];
           e.wanderX = pick[0]; e.wanderY = pick[1]; e.wanderUntil = now + 450;
         }
         sx = e.wanderX; sy = e.wanderY; speed = e.speed * 0.8;
       }
+      if (e.cls === "spitter" && (!this.maze.canMoveTo(aheadX, aheadY) || aheadOnLane)) {
+        sx = e.wanderX; sy = e.wanderY;
+      }
       this.nudge(e, sx, sy, speed, dt);
+      this.clearLane(e, now);
       if (Math.abs(sx) + Math.abs(sy) > 0) {
         e.faceX = Math.abs(sx) >= Math.abs(sy) ? Math.sign(sx) || 1 : 0;
         e.faceY = Math.abs(sy) > Math.abs(sx) ? Math.sign(sy) || 1 : 0;
@@ -412,6 +598,13 @@ const game = {
 
   chadAttack(e, now, dist) {
     if (now < e.nextAtk) return;
+    if (e.cls === "spitter") {
+      this.spitAcidPuddle(e, now);
+      e.spitUntil = now + 420;
+      // puddle lasts 5s; spit again only after it dries
+      e.nextAtk = now + 5000;
+      return;
+    }
     if (e.cls === "spearman" && dist < 1.45) {
       const dot = e.faceX * (this.player.x - e.x) + e.faceY * (this.player.y - e.y);
       e.thrustUntil = now + 160;
@@ -431,6 +624,36 @@ const game = {
       const d = Math.hypot(dx, dy) || 1;
       this.projectiles.push({ x: e.x, y: e.y, vx: (dx / d) * 2.6, vy: (dy / d) * 2.6, kind: "acid" });
       e.nextAtk = now + 2200;
+    }
+  },
+
+  spitAcidPuddle(e, now) {
+    const cx = Math.round(e.x), cy = Math.round(e.y);
+    const exitKey = (this.maze.size - 1) + "," + (this.maze.size - 1);
+    const ring = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+    for (const [dx, dy] of ring) {
+      const x = cx + dx, y = cy + dy;
+      const k = x + "," + y;
+      if (!this.maze.canMoveTo(x, y)) continue;
+      if (k === "0,0" || k === exitKey) continue;
+      if (this.safePath.has(k) && !(x === cx && y === cy)) continue;
+      // refresh existing puddle on same cell
+      const existing = this.puddles.find((p) => p.x === x && p.y === y);
+      if (existing) { existing.until = now + 5000; continue; }
+      this.puddles.push({ x, y, until: now + 5000, born: now });
+    }
+  },
+
+  stepPuddles(now) {
+    for (let i = this.puddles.length - 1; i >= 0; i--) {
+      if (now >= this.puddles[i].until) {
+        this.puddles.splice(i, 1);
+        continue;
+      }
+      const p = this.puddles[i];
+      if (this.touching(p.x, p.y, 0.55)) {
+        this.slowUntil = Math.max(this.slowUntil, now + 1600);
+      }
     }
   },
 
@@ -454,7 +677,8 @@ const game = {
         b.nextHop = now + 780;
       }
     }
-    if (b.state !== "air" && this.touching(b.x, b.y, 0.95)) {
+    // Contact kills in every state (ground, crouch, hop) — hitbox matches the big glider eggplant
+    if (this.touching(b.x, b.y, 1.65)) {
       this.loseLife();
       return;
     }
@@ -464,6 +688,13 @@ const game = {
       this.projectiles.push({ x: b.x, y: b.y, vx: (dx / d) * 3.4, vy: (dy / d) * 3.4, kind: "fire" });
       b.nextShot = now + 1500;
     }
+    if (now > b.nextTaunt) {
+      b.taunt = BOSS_TAUNTS[Math.floor(Math.random() * BOSS_TAUNTS.length)];
+      b.tauntUntil = now + 1800;
+      b.laugh = now + 500;
+      b.nextTaunt = now + 2800 + Math.random() * 2200;
+    }
+    if (b.taunt && now >= b.tauntUntil) b.taunt = null;
     while (this.launcherQueue.length && this.launcherQueue[0] <= now) {
       this.launcherQueue.shift();
       if (this.launchers.length < 3) this.spawnLauncher();
@@ -607,39 +838,89 @@ const game = {
         }
       }
     }
-    if (!this.boss) this.drawDoor(ox + (this.maze.size - 1) * cell, oy + (this.maze.size - 1) * cell, cell);
+    for (const p of this.puddles) this.drawPuddle(ox + p.x * cell, oy + p.y * cell, cell, p, now);
+    if (!this.boss) this.drawTaco(ox + (this.maze.size - 1) * cell, oy + (this.maze.size - 1) * cell, cell);
     for (const L of this.launchers) this.drawLauncher(ox + L.x * cell, oy + L.y * cell, cell);
     for (const p of this.projectiles) this.drawShot(ox + p.x * cell, oy + p.y * cell, cell, p);
     const bob = Math.floor(now / 160) % 2;
     for (const e of this.enemies) this.drawChad(ox + e.x * cell, oy + e.y * cell, cell, e, bob, now);
     if (this.boss) this.drawKing(ox, oy, cell, now);
-    const kind = { crazybot: "crazy", twinbots: "happy", saddle: "saddle", pilot: "pilot" }[this.character];
-    this.drawRobot(ox + this.player.x * cell, oy + this.player.y * cell, cell, kind, bob, now < this.slowUntil);
-    if (this.player2) this.drawRobot(ox + this.player2.x * cell, oy + this.player2.y * cell, cell, "angry", bob, false);
+    if (this.exploding) {
+      this.drawExplosion(ox + this.exploding.x * cell, oy + this.exploding.y * cell, cell, now - this.exploding.t0);
+    } else {
+      const kind = { crazybot: "crazy", twinbots: "happy", saddle: "saddle", pilot: "pilot" }[this.character];
+      this.drawRobot(ox + this.player.x * cell, oy + this.player.y * cell, cell, kind, bob, now < this.slowUntil);
+      if (this.player2) this.drawRobot(ox + this.player2.x * cell, oy + this.player2.y * cell, cell, "angry", bob, false);
+    }
   },
 
-  drawDoor(x, y, s) {
+  drawExplosion(x, y, s, age) {
     const ctx = this.ctx;
-    ctx.fillStyle = "#12161c";
-    ctx.fillRect(x, y, s, s);
-    ctx.fillStyle = "#5e6772";
-    ctx.fillRect(x + 1, y + 1, s - 2, s - 2);
-    ctx.fillStyle = "#8b95a1";
-    ctx.fillRect(x + 2, y + 2, s - 4, Math.max(2, Math.floor(s * 0.12)));
-    const dw = Math.max(4, Math.floor(s * 0.36));
-    const dh = Math.max(8, Math.floor(s * 0.68));
-    const dx = x + Math.floor((s - dw) / 2);
-    const dy = y + s - dh - Math.max(2, Math.floor(s * 0.08));
-    ctx.fillStyle = "#2a313a";
-    ctx.fillRect(dx - 1, dy, dw + 2, dh);
-    ctx.fillStyle = "#06382c";
-    ctx.fillRect(dx, dy, dw, dh);
-    ctx.fillStyle = "#1ee6a0";
-    ctx.fillRect(dx + 1, dy + 1, Math.max(1, dw - 2), dh - 2);
-    ctx.fillStyle = "#f3fff9";
-    ctx.fillRect(dx + Math.floor(dw / 2), dy + 2, Math.max(1, Math.floor(dw * 0.18)), Math.max(2, dh - 5));
-    ctx.fillStyle = "#c5ccd4";
-    ctx.fillRect(dx - 1, y + s - Math.max(3, Math.floor(s * 0.12)), dw + 2, Math.max(2, Math.floor(s * 0.1)));
+    const t = Math.min(1, age / 900);
+    const rings = [
+      { r: 0.35 + t * 0.9, c: "#ffe08a" },
+      { r: 0.25 + t * 0.7, c: "#ff8a3d" },
+      { r: 0.15 + t * 0.45, c: "#e0484f" }
+    ];
+    const cx = x + s / 2, cy = y + s / 2;
+    for (const ring of rings) {
+      const rad = ring.r * s;
+      ctx.fillStyle = ring.c;
+      ctx.fillRect(cx - rad, cy - rad * 0.35, rad * 2, rad * 0.7);
+      ctx.fillRect(cx - rad * 0.35, cy - rad, rad * 0.7, rad * 2);
+    }
+    // pixel shards
+    const shards = [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.4], [0, 1.4], [-1.4, 0], [1.4, 0]];
+    ctx.fillStyle = "#f6dc8a";
+    for (const [sx, sy] of shards) {
+      const px = cx + sx * s * (0.2 + t * 0.7);
+      const py = cy + sy * s * (0.2 + t * 0.7);
+      ctx.fillRect(px - 2, py - 2, 4, 4);
+    }
+    if (t < 0.35) {
+      ctx.fillStyle = "#fff4ea";
+      ctx.fillRect(cx - s * 0.15, cy - s * 0.15, s * 0.3, s * 0.3);
+    }
+  },
+
+  drawPuddle(x, y, s, p, now) {
+    const ctx = this.ctx;
+    const life = Math.max(0, (p.until - now) / 5000);
+    const fade = life < 0.2 ? life / 0.2 : 1;
+    const pad = Math.max(2, Math.floor(s * 0.12));
+    ctx.globalAlpha = 0.35 + 0.45 * fade;
+    ctx.fillStyle = "#6bcf2a";
+    ctx.fillRect(x + pad, y + pad, s - pad * 2, s - pad * 2);
+    ctx.fillStyle = "#c8f06a";
+    ctx.fillRect(x + pad + 2, y + pad + 2, Math.max(2, s - pad * 2 - 6), Math.max(2, Math.floor(s * 0.2)));
+    ctx.fillStyle = "#9de83d";
+    ctx.fillRect(x + Math.floor(s * 0.35), y + Math.floor(s * 0.45), Math.max(2, Math.floor(s * 0.25)), Math.max(2, Math.floor(s * 0.2)));
+    ctx.globalAlpha = 1;
+  },
+
+  drawTaco(x, y, s) {
+    const ctx = this.ctx;
+    const ps = Math.max(1, Math.floor(s / 14));
+    const ox = x + Math.floor((s - ps * 12) / 2);
+    const oy = y + Math.floor((s - ps * 12) / 2);
+    const blot = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(ox + px * ps, oy + py * ps, w * ps, h * ps); };
+    // soft plate glow
+    blot(1, 10, 10, 2, "#1a222c");
+    // tortilla shell (U shape)
+    blot(1, 4, 10, 2, "#e8b35a");
+    blot(0, 5, 2, 5, "#d49a3c");
+    blot(10, 5, 2, 5, "#d49a3c");
+    blot(1, 9, 10, 2, "#c8892e");
+    blot(2, 5, 8, 4, "#f0c878");
+    // filling
+    blot(3, 5, 6, 2, "#6b3a1f");
+    blot(2, 6, 8, 2, "#8b4518");
+    blot(3, 7, 2, 1, "#2f8f5b");
+    blot(6, 7, 2, 1, "#2f8f5b");
+    blot(4, 6, 1, 1, "#e0484f");
+    blot(7, 6, 1, 1, "#e0484f");
+    blot(5, 5, 2, 1, "#f6dc8a");
+    blot(3, 8, 6, 1, "#f4efe4");
   },
 
   drawRobot(x, y, s, face, bob, slowed) {
@@ -684,19 +965,43 @@ const game = {
     const ps = Math.max(1, Math.floor(s / 14));
     const ox = x + (s - ps * 10) / 2;
     const oy = y + (s - ps * 14) / 2 + (bob ? ps : 0);
-    const body = e.cls === "archer" ? "#2f8f5b" : e.cls === "berserker" ? "#c4453a" : "#7a3e8a";
+    // All Chads are purple eggplants; class only changes gear / spit glow
+    const body = "#7a3e8a";
+    const bodyDeep = "#5a2d6a";
+    const bodyLite = "#9b55ad";
     const ctx = this.ctx;
     const blot = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(ox + px * ps, oy + py * ps, w * ps, h * ps); };
-    blot(3, 0, 4, 2, "#3d8f4a");
-    blot(6, 1, 2, 2, "#57d18a");
-    blot(2, 2, 6, 7, body);
-    blot(3, 3, 2, 2, "#f4efe4");
-    blot(4, 8, 2, 2, body);
-    blot(3, 10, 1, 2, "#243024");
-    blot(6, 10, 1, 2, "#243024");
-    if (bob) blot(2, 12, 2, 1, "#243024"); else blot(6, 12, 2, 1, "#243024");
+    // green calyx / stem
+    blot(4, 0, 2, 1, "#2f6b38");
+    blot(3, 1, 4, 2, "#3d8f4a");
+    blot(2, 2, 2, 1, "#57d18a");
+    blot(6, 2, 2, 1, "#57d18a");
+    // purple eggplant body (oval stack)
+    blot(3, 3, 4, 1, bodyLite);
+    blot(2, 4, 6, 5, body);
+    blot(3, 9, 4, 2, bodyDeep);
+    blot(4, 11, 2, 1, bodyDeep);
+    // shine + face
+    blot(3, 5, 1, 3, bodyLite);
+    blot(4, 5, 1, 1, "#f4efe4");
+    blot(6, 5, 1, 1, "#f4efe4");
+    blot(4, 6, 1, 1, "#2a1838");
+    blot(6, 6, 1, 1, "#2a1838");
+    blot(5, 7, 1, 1, "#3a2048");
+    // tiny feet bob
+    if (bob) { blot(3, 12, 1, 1, bodyDeep); blot(6, 12, 1, 1, bodyDeep); }
+    else { blot(3, 12, 1, 1, bodyDeep); blot(6, 11, 1, 1, bodyDeep); }
     const thrusting = now < e.thrustUntil;
-    if (e.cls === "spearman") {
+    const spitting = now < e.spitUntil;
+    if (e.cls === "spitter") {
+      // acid dripping from the head / mouth
+      blot(5, 3, 1, 1, spitting ? "#edff9a" : "#b6e23a");
+      blot(4, 8, 2, 1, "#9de83d");
+      if (spitting) {
+        blot(5, 9, 1, 2, "#c8f06a");
+        blot(4, 11, 3, 1, "#6bcf2a");
+      }
+    } else if (e.cls === "spearman") {
       const len = thrusting ? 8 : 5;
       ctx.fillStyle = "#c2a36b";
       if (e.faceX >= 0) ctx.fillRect(ox + 8 * ps, oy + 5 * ps, len * ps, ps);
@@ -709,7 +1014,7 @@ const game = {
       ctx.fillRect(ox + 8 * ps, oy + 4 * ps, ps, 4 * ps);
       ctx.fillStyle = "#f6dc8a";
       ctx.fillRect(ox + 7 * ps, oy + 6 * ps, 4 * ps, ps);
-    } else {
+    } else if (e.cls === "berserker") {
       ctx.fillStyle = "#d9dde3";
       ctx.fillRect(ox + ps, oy + 4 * ps, 3 * ps, ps);
       ctx.fillRect(ox + 7 * ps, oy + 4 * ps, 3 * ps, ps);
@@ -721,33 +1026,162 @@ const game = {
 
   drawKing(ox, oy, cell, now) {
     const b = this.boss;
-    const s = cell * 2.15;
-    const hop = b.state === "air" ? Math.sin(Math.min(1, (now - b.hop.t0) / b.hop.dur) * Math.PI) * cell * 0.85 : 0;
-    const squash = b.state === "crouch" ? cell * 0.12 : 0;
+    const s = cell * 2.85;
+    const hover = b.state === "air"
+      ? Math.sin(Math.min(1, (now - b.hop.t0) / b.hop.dur) * Math.PI) * cell * 0.55
+      : Math.sin(now / 220) * cell * 0.06;
+    const squash = b.state === "crouch" ? cell * 0.08 : 0;
     const x = ox + b.x * cell - s / 2;
-    const y = oy + b.y * cell - s * 0.72 - hop + squash;
+    const y = oy + b.y * cell - s * 0.78 - hover + squash;
     const ctx = this.ctx;
     const flash = now < b.flash;
-    ctx.fillStyle = flash ? "#fff4ea" : "#5a2d82";
-    ctx.fillRect(x + s * 0.18, y + s * 0.28, s * 0.64, s * 0.5);
-    ctx.fillStyle = flash ? "#fff" : "#3d8f4a";
-    ctx.fillRect(x + s * 0.3, y + s * 0.08, s * 0.4, s * 0.16);
-    ctx.fillStyle = "#57d18a";
-    ctx.fillRect(x + s * 0.62, y + s * 0.12, s * 0.22, s * 0.1);
-    ctx.fillStyle = "#f0cf72";
-    ctx.fillRect(x + s * 0.28, y + s * 0.02, s * 0.44, s * 0.1);
-    ctx.fillRect(x + s * 0.34, y, s * 0.08, s * 0.08);
-    ctx.fillRect(x + s * 0.58, y, s * 0.08, s * 0.08);
-    ctx.fillStyle = "#f4efe4";
-    ctx.fillRect(x + s * 0.32, y + s * 0.38, s * 0.12, s * 0.1);
-    ctx.fillRect(x + s * 0.56, y + s * 0.38, s * 0.12, s * 0.1);
+    const laughing = now < b.laugh;
+    const body = flash ? "#fff4ea" : "#6b348f";
+    const bodyDeep = flash ? "#ffe8c8" : "#4a2268";
+    const bodyLite = flash ? "#ffffff" : "#9b55ad";
+
+    // hover glider deck + thrusters (drawn under the eggplant)
+    const gx = x + s * 0.08;
+    const gy = y + s * 0.72;
+    const gw = s * 0.84;
+    const gh = s * 0.22;
+    ctx.fillStyle = "#2a313a";
+    ctx.fillRect(gx, gy, gw, gh);
+    ctx.fillStyle = "#5e6772";
+    ctx.fillRect(gx + 2, gy + 2, gw - 4, Math.max(2, gh * 0.28));
+    ctx.fillStyle = "#9aa3af";
+    ctx.fillRect(gx + gw * 0.18, gy + gh * 0.45, gw * 0.64, Math.max(2, gh * 0.22));
+    // side fins
+    ctx.fillStyle = "#3a414c";
+    ctx.fillRect(gx - s * 0.08, gy + gh * 0.25, s * 0.1, gh * 0.5);
+    ctx.fillRect(gx + gw - s * 0.02, gy + gh * 0.25, s * 0.1, gh * 0.5);
+    // thruster glow under glider
+    const thr = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(now / 90));
+    ctx.fillStyle = `rgba(255, 138, 61, ${0.35 + thr * 0.4})`;
+    ctx.fillRect(gx + gw * 0.12, gy + gh, gw * 0.2, s * 0.08 * thr);
+    ctx.fillRect(gx + gw * 0.68, gy + gh, gw * 0.2, s * 0.08 * thr);
+    ctx.fillStyle = "#ffe08a";
+    ctx.fillRect(gx + gw * 0.16, gy + gh, gw * 0.12, s * 0.04 * thr);
+    ctx.fillRect(gx + gw * 0.72, gy + gh, gw * 0.12, s * 0.04 * thr);
+    // cockpit rail / seat
+    ctx.fillStyle = "#c5ccd4";
+    ctx.fillRect(gx + gw * 0.28, gy - s * 0.04, gw * 0.44, s * 0.05);
     ctx.fillStyle = "#e0484f";
-    ctx.fillRect(x + s * 0.34, y + s * 0.4, s * 0.08, s * 0.06);
-    ctx.fillRect(x + s * 0.58, y + s * 0.4, s * 0.08, s * 0.06);
+    ctx.fillRect(gx + gw * 0.4, gy + gh * 0.15, gw * 0.2, gh * 0.35);
+
+    // wires & tubing from eggplant body down into the glider
+    const wirePairs = [
+      [0.28, 0.58, 0.22, 0.78, "#6bcf2a"],
+      [0.36, 0.62, 0.34, 0.8, "#7ec8ff"],
+      [0.5, 0.64, 0.5, 0.82, "#f0cf72"],
+      [0.64, 0.62, 0.66, 0.8, "#e0484f"],
+      [0.72, 0.58, 0.78, 0.78, "#9aa3af"],
+      [0.42, 0.5, 0.3, 0.76, "#57d18a"],
+      [0.58, 0.5, 0.7, 0.76, "#ff8a3d"]
+    ];
+    for (const [x0, y0, x1, y1, col] of wirePairs) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(2, s * 0.035);
+      ctx.beginPath();
+      ctx.moveTo(x + s * x0, y + s * y0);
+      ctx.quadraticCurveTo(x + s * ((x0 + x1) / 2 + 0.06), y + s * ((y0 + y1) / 2), x + s * x1, y + s * y1);
+      ctx.stroke();
+      // connector nubs
+      ctx.fillStyle = "#d7dde6";
+      ctx.fillRect(x + s * x0 - 2, y + s * y0 - 2, 4, 4);
+      ctx.fillRect(x + s * x1 - 2, y + s * y1 - 2, 4, 4);
+    }
+    // corrugated tube
+    ctx.strokeStyle = "#8d97a3";
+    ctx.lineWidth = Math.max(3, s * 0.055);
+    ctx.beginPath();
+    ctx.moveTo(x + s * 0.22, y + s * 0.48);
+    ctx.bezierCurveTo(x + s * 0.05, y + s * 0.55, x + s * 0.05, y + s * 0.7, x + s * 0.18, y + s * 0.78);
+    ctx.stroke();
+    ctx.strokeStyle = "#5e6772";
+    ctx.lineWidth = Math.max(2, s * 0.03);
+    for (let i = 0; i < 5; i++) {
+      const t = i / 4;
+      const px = x + s * (0.22 + (0.18 - 0.22) * t + Math.sin(t * Math.PI) * -0.12);
+      const py = y + s * (0.48 + (0.78 - 0.48) * t);
+      ctx.beginPath();
+      ctx.arc(px, py, s * 0.03, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // giant purple eggplant body (seated on the glider)
+    ctx.fillStyle = bodyLite;
+    ctx.fillRect(x + s * 0.3, y + s * 0.22, s * 0.4, s * 0.08);
+    ctx.fillStyle = body;
+    ctx.fillRect(x + s * 0.22, y + s * 0.28, s * 0.56, s * 0.34);
+    ctx.fillStyle = bodyDeep;
+    ctx.fillRect(x + s * 0.28, y + s * 0.58, s * 0.44, s * 0.12);
+    // shine
+    ctx.fillStyle = bodyLite;
+    ctx.fillRect(x + s * 0.26, y + s * 0.32, s * 0.08, s * 0.22);
+    // green calyx crown
+    ctx.fillStyle = flash ? "#fff" : "#2f6b38";
+    ctx.fillRect(x + s * 0.36, y + s * 0.1, s * 0.28, s * 0.08);
+    ctx.fillStyle = flash ? "#dfffe8" : "#3d8f4a";
+    ctx.fillRect(x + s * 0.3, y + s * 0.14, s * 0.12, s * 0.1);
+    ctx.fillRect(x + s * 0.58, y + s * 0.14, s * 0.12, s * 0.1);
+    ctx.fillStyle = "#57d18a";
+    ctx.fillRect(x + s * 0.44, y + s * 0.06, s * 0.12, s * 0.08);
+    ctx.fillRect(x + s * 0.48, y + s * 0.02, s * 0.06, s * 0.06);
+    // face
+    ctx.fillStyle = "#f4efe4";
+    ctx.fillRect(x + s * 0.32, y + s * 0.36, s * 0.12, s * 0.1);
+    ctx.fillRect(x + s * 0.56, y + s * 0.36, s * 0.12, s * 0.1);
     ctx.fillStyle = "#2a1838";
-    const foot = Math.floor(now / 140) % 2 ? 0.08 : 0;
-    ctx.fillRect(x + s * 0.22, y + s * 0.74, s * 0.18, s * (0.12 + foot));
-    ctx.fillRect(x + s * 0.6, y + s * 0.74, s * 0.18, s * (0.12 + (foot ? 0 : 0.08)));
+    ctx.fillRect(x + s * 0.35, y + s * 0.39, s * 0.06, s * 0.05);
+    ctx.fillRect(x + s * 0.59, y + s * 0.39, s * 0.06, s * 0.05);
+    // laughing mouth vs smirk
+    ctx.fillStyle = laughing ? "#1a0f24" : "#3a2048";
+    if (laughing) {
+      ctx.fillRect(x + s * 0.38, y + s * 0.5, s * 0.24, s * 0.1);
+      ctx.fillStyle = "#e0484f";
+      ctx.fillRect(x + s * 0.42, y + s * 0.54, s * 0.16, s * 0.04);
+    } else {
+      ctx.fillRect(x + s * 0.4, y + s * 0.52, s * 0.2, s * 0.04);
+    }
+    // little arms holding the rails
+    ctx.fillStyle = body;
+    ctx.fillRect(x + s * 0.12, y + s * 0.48, s * 0.12, s * 0.08);
+    ctx.fillRect(x + s * 0.76, y + s * 0.48, s * 0.12, s * 0.08);
+    ctx.fillStyle = bodyDeep;
+    ctx.fillRect(x + s * 0.1, y + s * 0.54, s * 0.1, s * 0.06);
+    ctx.fillRect(x + s * 0.8, y + s * 0.54, s * 0.1, s * 0.06);
+
+    if (b.taunt) this.drawBossTaunt(x + s / 2, y - s * 0.02, b.taunt, now < b.laugh);
+  },
+
+  drawBossTaunt(cx, top, text, pulsing) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.font = "bold 14px \"Space Mono\", monospace";
+    const padX = 10, padY = 6;
+    const tw = ctx.measureText(text).width;
+    const bw = tw + padX * 2;
+    const bh = 22 + padY;
+    const bx = cx - bw / 2;
+    const by = top - bh - 8;
+    ctx.fillStyle = "#0b0d10";
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = pulsing ? "#f6dc8a" : "#d6aa3e";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+    // tail
+    ctx.fillStyle = "#0b0d10";
+    ctx.beginPath();
+    ctx.moveTo(cx - 6, by + bh);
+    ctx.lineTo(cx, by + bh + 8);
+    ctx.lineTo(cx + 6, by + bh);
+    ctx.fill();
+    ctx.fillStyle = pulsing ? "#ffe08a" : "#f6dc8a";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, cx, by + bh / 2);
+    ctx.restore();
   },
 
   drawLauncher(x, y, s) {
